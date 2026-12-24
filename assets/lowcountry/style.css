@@ -46,8 +46,14 @@ header.solid,header.paper{background:#f7f7eff5;color:var(--ink);box-shadow:0 1px
 .navwrap,.brand,.right,nav,.group{display:flex;align-items:center}
 .navwrap{justify-content:space-between;height:100%;border-bottom:1px solid #ffffff42}
 .solid .navwrap,.paper .navwrap{border-color:transparent}
-.brand{width:max-content;gap:10px;font-weight:600;font-size:clamp(24px,2.03vw,40px);letter-spacing:-.065em;line-height:1}
-.symbol{width:1.73em;display:block;overflow:visible}
+@font-face{font-family:'Playfair Display';src:url(fonts/playfair-display-700.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
+.brand{width:max-content;flex:none;gap:.6em;font-size:clamp(18px,1.5vw,22px);line-height:1;background:#fff;padding:.265em .94em .265em .78em;border-radius:100px;isolation:isolate}
+.brand img{width:2.3em;height:2.3em;object-fit:contain;flex:none;filter:contrast(1.09);mix-blend-mode:multiply}
+.brand-text{display:flex;flex-direction:column;gap:.15em;white-space:nowrap;align-items:flex-start}
+.brand-name{font:700 1em/1 'Playfair Display',Georgia,serif;letter-spacing:-.01em;color:#0e3b20}
+.brand-line{font-weight:650;font-size:.448em;line-height:1.48;text-transform:uppercase;letter-spacing:.165em;color:#526b4a}
+.solid .brand,.paper .brand{mix-blend-mode:multiply}
+@media(max-width:350px){.navwrap .brand{gap:.45em;padding-inline:.55em .7em}}
 nav{gap:clamp(19px,2.42vw,50px);margin-left:3vw}
 .navitem,.group button{position:relative;font-weight:500;font-size:clamp(14px,1.04vw,20px);padding:7px 0;letter-spacing:-.02em}
 .navitem[aria-current],.group:has([aria-expanded=true]) .navitem{font-weight:700}
@@ -437,7 +443,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
  :root{--g:5.4vw;--edge:71px}
  .navwrap nav,.navbook,.explore{display:none}
  .right{gap:14px}
- .navwrap .brand{font-size:24px;gap:8px}
+ .navwrap .brand,.mobile-menu .brand{font-size:clamp(14px,4.6vw,18px)}
  .hero-inner{min-height:max(685px,100svh);align-items:end;padding:calc(var(--edge) + 145px) 0 clamp(120px,16svh,175px)}
  .scene img,.scene:first-child img{object-position:69% 45%}
  .hero:before{background:linear-gradient(0deg,#050f06e8 0%,#040e06a9 40%,#0c130812 77%,#07120899),linear-gradient(90deg,#0b180b61,transparent)}

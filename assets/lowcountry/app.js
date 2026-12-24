@@ -29,7 +29,7 @@ const place=id=>areas.find(s=>s[0]===id);
 const item=id=>plants.find(p=>p.id===id);
 const stamp=s=>`<span class="stamp">${s}</span>`;
 const badge=s=>`<span class="badge">${icon('pin',15)}${s}</span>`;
-const logo=a('',mark+'<span>InfiniteAg</span>','brand');
+const logo=a('',`<img src="/assets/logo/infiniteag-icon.webp" width="46" height="46" alt=""><span class="brand-text"><span class="brand-name">InfiniteAg</span><span class="brand-line">Smart Growing Systems</span></span>`,'brand');
 const call='<a class="tel" href="tel:+18039037059">(803) 903-7059</a>';
 const urlLink=(href,name)=>`<a href="${esc(href)}" rel="noreferrer noopener" target="_blank">${esc(name)} ${icon('diagonal',14)}</a>`;
 const cover=(pic,name,headline,lead='',action='')=>`<section class="cover">${photo(pic,'bg',true)}<div class="wrap">${stamp(name)}<h1>${headline}</h1><p>${lead}</p>${action}</div></section>`;
