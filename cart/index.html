@@ -1,232 +1,67 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Your Cart | InfiniteAg Plant Shop</title>
-  <meta name="description" content="Review your plant order before checkout. Local delivery only." />
-  <link rel="canonical" href="https://www.infiniteagworld.com/cart/" />
-  <meta name="robots" content="noindex" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/png" href="../assets/logo/InfiniteAg_Favicon_512px.png" />
-  <link rel="stylesheet" href="../styles.css?v=32" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111e0e">
+<title>Plant bag · InfiniteAg</title>
+<meta name="description" content="Review your plant selections and quantities.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://www.infiniteagworld.com/cart/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Plant bag · InfiniteAg">
+<meta property="og:description" content="Review your plant selections and quantities.">
+<meta property="og:url" content="https://www.infiniteagworld.com/cart/">
+<meta property="og:image" content="https://www.infiniteagworld.com/assets/logo/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.infiniteagworld.com/assets/logo/og-image.png">
+<link rel="icon" href="/assets/logo/InfiniteAg_Favicon_512px.png" type="image/png">
+<link rel="preload" href="/assets/lowcountry/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/lowcountry/fonts/editorial.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="/assets/lowcountry/style.css">
+
+<script defer src="/assets/js/shop-config.js"></script>
+<script defer src="/assets/js/plant-data.js"></script>
+<script defer src="/assets/js/cart-store.js"></script>
+<script defer src="/assets/lowcountry/media.js"></script>
+<script defer src="/assets/lowcountry/data.js"></script>
+<script defer src="/assets/lowcountry/app.js"></script>
+<noscript><style>#request,.bag,.quick,.target,.transport,.burger{display:none!important}.nojs{margin:110px auto 24px;padding-inline:5vw}</style></noscript>
 </head>
-<body>
-
-  <header class="site-header" id="site-header">
-    <div class="site-header__inner">
-
-      <a href="/" class="brand" aria-label="InfiniteAg — Home">
-        <img src="../assets/logo/infiniteag-icon.webp" alt="InfiniteAg logo" class="brand__logo" width="52" height="52" />
-        <div class="brand__text">
-          <span class="brand__name">InfiniteAg</span>
-          <span class="brand__sub">Smart Growing Systems</span>
-        </div>
-      </a>
-
-      <nav class="nav" aria-label="Main navigation">
-        <div class="nav__item">
-          <button class="nav__link nav__link--dropdown" type="button" aria-expanded="false" aria-haspopup="true">
-            Products
-            <svg class="nav__chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="nav__dropdown">
-            <a href="/products/#software" class="nav__dropdown-link">Software</a>
-            <a href="/products/#apps" class="nav__dropdown-link">Apps</a>
-            <div class="nav__dropdown-group">
-              <span class="nav__dropdown-label">Seasonal &amp; Year-Round Plants</span>
-              <a href="/products/#herbs" class="nav__dropdown-sublink">Herbs</a>
-              <a href="/products/#shrubs" class="nav__dropdown-sublink">Shrubs</a>
-              <a href="/products/#vegetables" class="nav__dropdown-sublink">Vegetables</a>
-              <a href="/products/#fruits" class="nav__dropdown-sublink">Fruits</a>
-            </div>
-            <div class="nav__dropdown-divider"></div>
-            <a href="/products/#biological-controls" class="nav__dropdown-link">Biological Controls</a>
-          </div>
-        </div>
-        <div class="nav__item">
-          <button class="nav__link nav__link--dropdown" type="button" aria-expanded="false" aria-haspopup="true">
-            Services
-            <svg class="nav__chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="nav__dropdown">
-            <a href="/services/#indoor-farming" class="nav__dropdown-link">Indoor Farming<small>Turn your indoor space into an indoor farm.</small></a>
-            <a href="/services/#yard-to-table" class="nav__dropdown-link">Yard to Table<small>Sustainable food production from your own space.</small></a>
-            <a href="/services/#soil-diagnostics" class="nav__dropdown-link">Soil Diagnostics</a>
-            <a href="/services/#best-suited-variety-selection" class="nav__dropdown-link">Best-Suited Variety Selection</a>
-            <a href="/services/#consultation" class="nav__dropdown-link">Consultation</a>
-          </div>
-        </div>
-        <a href="/our-work/" class="nav__link">Our Work</a>
-        <a href="/about/" class="nav__link">About</a>
-        <a href="/contact/" class="nav__link">Contact</a>
-      </nav>
-
-      <div class="header-right">
-        <a href="tel:+18039037059" class="header-phone" aria-label="Call InfiniteAg at 803 903 7059">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.6 3.37 2 2 0 0 1 3.57 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.54a16 16 0 0 0 6.04 6.04l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          (803) 903-7059
-        </a>
-        <a href="/cart/" class="header-cart-link" aria-label="View cart, empty" aria-current="page">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          <span class="cart-badge" id="cart-badge" hidden>0</span>
-        </a>
-        <a href="/contact/" class="header-quote">Book Consultation</a>
-        <button class="nav-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-
-    </div>
-  </header>
-
-  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" aria-hidden="true">
-    <ul>
-      <li><a href="/">Home</a></li>
-      <li class="mobile-nav__dropdown">
-        <details>
-          <summary>Products</summary>
-          <ul class="mobile-nav__sublist">
-            <li><a href="/products/#software">Software</a></li>
-            <li><a href="/products/#apps">Apps</a></li>
-            <li><a href="/products/#herbs">Seasonal &amp; Year-Round Plants</a></li>
-            <li><a href="/products/#biological-controls">Biological Controls</a></li>
-          </ul>
-        </details>
-      </li>
-      <li class="mobile-nav__dropdown">
-        <details>
-          <summary>Services</summary>
-          <ul class="mobile-nav__sublist">
-            <li><a href="/services/#indoor-farming">Indoor Farming</a></li>
-            <li><a href="/services/#yard-to-table">Yard to Table</a></li>
-            <li><a href="/services/#soil-diagnostics">Soil Diagnostics</a></li>
-            <li><a href="/services/#best-suited-variety-selection">Best-Suited Variety Selection</a></li>
-            <li><a href="/services/#consultation">Consultation</a></li>
-          </ul>
-        </details>
-      </li>
-      <li><a href="/our-work/">Our Work</a></li>
-      <li><a href="/about/">About</a></li>
-      <li><a href="/contact/">Contact</a></li>
-      <li class="mobile-nav-cart"><a href="/cart/">View Cart</a><span class="cart-badge" id="cart-badge-mobile" hidden>0</span></li>
-    </ul>
-    <div class="mobile-nav-ctas">
-      <a href="tel:+18039037059" class="btn btn-outline btn-full">Call (803) 903-7059</a>
-      <a href="/contact/" class="btn btn-primary btn-full">Book Consultation</a>
-    </div>
-  </nav>
-
-
-  <section class="page-hero" aria-labelledby="page-h1">
-    <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="breadcrumb__sep">›</span><a href="/plant-shop/">Order Plants</a><span class="breadcrumb__sep">›</span><span>Cart</span></nav>
-      <p class="hero-area-label">Plant Shop</p>
-      <h1 id="page-h1">Your Cart</h1>
-      <p class="page-hero-desc">Local delivery only.</p>
-    </div>
-  </section>
-
-
-  <section class="content-section section-pad" aria-labelledby="cart-heading">
-    <div class="container">
-      <h2 id="cart-heading" class="sr-only">Cart Contents</h2>
-      <p id="cart-status" class="sr-only" role="status" aria-live="polite"></p>
-
-      <div id="cart-empty" class="shop-empty-state" hidden>
-        <h2>Your cart is empty</h2>
-        <p>Browse the plant shop to add herbs, shrubs, vegetables, and fruits.</p>
-        <a href="/plant-shop/" class="btn btn-primary btn-lg">Shop Plants</a>
-      </div>
-
-      <div id="cart-content" hidden>
-        <ul class="cart-list" id="cart-list"></ul>
-
-        <div class="cart-summary">
-          <div class="cart-summary__row">
-            <span>Subtotal</span>
-            <span id="cart-subtotal">$0.00</span>
-          </div>
-          <div class="cart-summary__actions">
-            <a href="/checkout/" class="btn btn-primary btn-lg" id="checkout-link">Proceed to Checkout</a>
-            <a href="/plant-shop/" class="btn btn-outline">Continue Shopping</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  <template id="cart-line-template">
-    <li class="cart-line">
-      <img class="cart-line__image" />
-      <div class="cart-line__body">
-        <p class="cart-line__name"></p>
-        <p class="cart-line__category"></p>
-        <p class="cart-line__price"></p>
-      </div>
-      <div class="cart-line__controls">
-        <div class="qty-stepper" role="group">
-          <button type="button" class="qty-stepper__btn" data-action="decrease" aria-label="Decrease quantity">&minus;</button>
-          <input type="number" class="qty-stepper__input" min="1" step="1" value="1" inputmode="numeric" />
-          <button type="button" class="qty-stepper__btn" data-action="increase" aria-label="Increase quantity">&plus;</button>
-        </div>
-        <span class="cart-line__total"></span>
-        <button type="button" class="cart-line__remove" data-action="remove">Remove</button>
-      </div>
-    </li>
-  </template>
-
-
-  <footer class="site-footer" aria-label="Site footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <a href="/" class="logo footer-logo-card" aria-label="InfiniteAg"><img src="../assets/newlogo-footer.png" alt="InfiniteAg — Agriculture Sciences, Sustainability, Edible Enhancement and Smart Growing Solutions" class="footer-logo-image" /></a>
-        <p class="footer-tagline">Smart Growing Solutions for Homes, Businesses &amp; Communities<br />Serving Charleston, Mount Pleasant, Summerville &amp; the SC Lowcountry</p>
-        <p class="footer-phone"><a href="tel:+18039037059" aria-label="Call InfiniteAg"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.6 3.37 2 2 0 0 1 3.57 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.54a16 16 0 0 0 6.04 6.04l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>(803) 903-7059</a></p>
-      </div>
-      <div class="footer-col">
-        <h4>Products</h4>
-        <ul>
-          <li><a href="/products/#software">Software</a></li>
-          <li><a href="/products/#apps">Apps</a></li>
-          <li><a href="/products/#plants">Plants</a></li>
-          <li><a href="/products/#biological-controls">Biological Controls</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Services</h4>
-        <ul>
-          <li><a href="/services/#indoor-farming">Indoor Farming</a></li>
-          <li><a href="/services/#yard-to-table">Yard to Table</a></li>
-          <li><a href="/services/#soil-diagnostics">Soil Diagnostics</a></li>
-          <li><a href="/services/#best-suited-variety-selection">Variety Selection</a></li>
-          <li><a href="/services/#consultation">Consultation</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Company</h4>
-        <ul>
-          <li><a href="/our-work/">Our Work</a></li>
-          <li><a href="/about/">About</a></li>
-          <li><a href="/contact/">Contact</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <div class="container footer-bottom-inner">
-        <p>&copy; <span data-year></span> InfiniteAg. All rights reserved. Serving Charleston, Mount Pleasant, Summerville &amp; the SC Lowcountry.</p>
-        <div class="footer-legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a></div>
-      </div>
-    </div>
-  </footer>
-
-  <script src="../script.js?v=2"></script>
-  <script src="../assets/js/shop-config.js?v=1790542617"></script>
-  <script src="../assets/js/plant-data.js?v=1790542617"></script>
-  <script src="../assets/js/cart-store.js?v=1790542617"></script>
-  <script src="../assets/js/cart-page.js?v=1790542617"></script>
+<body data-route="cart">
+<a class="skip" href="#content">Skip to content</a>
+<header id="top" class="paper"><div class="navwrap wrap"><a class="brand" href="/"><svg viewBox="190 186 1020 769" aria-hidden="true" class="symbol"><g transform="translate(700 540) scale(1.25)" fill="none" stroke="none">
+      <path d="M 0 0 C -130 -160 -330 -138 -360 0 C -390 138 -134 163 0 0 C 134 -163 390 -138 360 0 C 330 138 130 160 0 0 Z" fill="none" stroke="currentColor" stroke-width="68" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M0 -30 C4 -105 0 -145 0 -185" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/>
+      <path d="M2 -130 C34 -186 85 -199 118 -184 C99 -134 57 -112 2 -130 Z" fill="currentColor"/>
+      <path d="M-8 -106 C-58 -154 -105 -154 -130 -126 C-92 -88 -51 -84 -8 -106 Z" fill="currentColor"/>
+      <path d="M8 -182 C30 -244 75 -274 112 -266 C107 -205 70 -176 8 -182 Z" fill="currentColor"/>
+      <path d="M0 8 C0 80 -2 132 0 198" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round"/>
+      <path d="M0 76 C-42 114 -92 132 -146 146 M0 95 C46 125 92 141 155 150 M0 128 C-26 165 -57 196 -104 229 M0 128 C32 169 69 199 116 232 M-58 137 C-86 181 -118 202 -160 218 M63 137 C93 179 125 200 169 216 M-102 155 C-136 153 -163 164 -193 186 M103 155 C138 151 168 164 197 186 M-72 178 C-78 210 -93 239 -121 270 M74 178 C81 211 98 238 126 267 M-25 180 C-41 225 -63 260 -90 298 M24 180 C40 225 60 260 88 298 M-5 190 C-5 230 -4 266 -2 315 M-140 148 C-172 136 -207 138 -238 154 M145 149 C176 138 208 138 240 154" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+    </g></svg><span>InfiniteAg</span></a><nav aria-label="Main navigation">
+ <div class="group"><a class="navitem" href="/services/">Services</a><button data-dropdown="services" aria-controls="drop-services" aria-label="Show services menu" aria-expanded="false"><svg class="i i-drop" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+ <div class="drop" id="drop-services" hidden><a class="" href="/services/soil/"><img class="" alt="A grower holding a handful of soil" src="/assets/lowcountry/media/soil.webp" loading="lazy" decoding="async">Soil diagnostics<svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a><a class="" href="/services/gardens/"><img class="" alt="Tending vegetables in a raised wooden bed" src="/assets/lowcountry/media/plot.webp" loading="lazy" decoding="async">Yard to table<svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a><a class="" href="/services/indoor/"><img class="" alt="Herbs growing on a vertical indoor planting system" src="/assets/lowcountry/media/tower.webp" loading="lazy" decoding="async">Indoor farming<svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a><a class="" href="/services/varieties/"><img class="" alt="Harvesting a basket of vine tomatoes" src="/assets/lowcountry/media/fruit.webp" loading="lazy" decoding="async">Plant selection<svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a><a class="" href="/services/consultation/"><img class="" alt="Checking a crop in a greenhouse" src="/assets/lowcountry/media/grower.webp" loading="lazy" decoding="async">Consultation<svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a><a class="" href="/services/lawn/"><img class="" alt="Grass in the morning light" src="/assets/lowcountry/media/lawn.webp" loading="lazy" decoding="async">Lawn & yard care<svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a><a class="link" href="/services/">All services <svg class="i i-arrow" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7.5-7.5L20 12l-7.5 7.5"/></svg></a></div></div><div class="group"><a class="navitem" href="/products/">Products</a><button data-dropdown="products" aria-controls="drop-products" aria-label="Show products menu" aria-expanded="false"><svg class="i i-drop" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+ <div class="drop" id="drop-products" hidden><a class="" href="/products/software/"><img class="" alt="Overhead view of alternating rows of leafy crops" src="/assets/lowcountry/media/rows.webp" loading="lazy" decoding="async">Growing software<svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a><a class="" href="/products/apps/"><img class="" alt="A watering can above tender greens" src="/assets/lowcountry/media/water.webp" loading="lazy" decoding="async">Apps & sensors<svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a><a class="" href="/products/biological-controls/"><img class="" alt="A ladybug climbing a green plant stem" src="/assets/lowcountry/media/control.webp" loading="lazy" decoding="async">Biological controls<svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a><a class="" href="/products/plants/"><img class="" alt="Camellias" src="/assets/lowcountry/media/shop-camellias.webp" loading="lazy" decoding="async">Seasonal plants<svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a><a class="link" href="/products/">All products <svg class="i i-arrow" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7.5-7.5L20 12l-7.5 7.5"/></svg></a></div></div>
+ <a class="navitem" href="/our-work/">Our work</a><a class="navitem" href="/about/">About</a><a class="navitem" href="/plant-shop/">Plant shop</a></nav>
+ <div class="right"><button data-do="bag" class="bag" aria-label="Open plant bag"><svg class="i i-bag" aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7.5h15L21 21H3L4.5 7.5Zm4 .5V6a3.5 3.5 0 1 1 7 0v2"/></svg><span class="count" hidden></span></button>
+ <a class="btn navbook" href="/contact/">Book a consultation <svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a><button data-do="menu" class="burger" aria-label="Open menu"><svg class="i i-menu" aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h20M2 16h20"/></svg></button></div></div></header>
+<noscript><p class="nojs">For consultations and plant requests, call <a href="tel:+18039037059">(803) 903-7059</a> or enable JavaScript.</p></noscript>
+<main id="content" tabindex="-1"><div class="fluid"><section id="cart" class="wrap pad"><h1>Plant <i>bag.</i> <sup>0</sup></h1><div class="empty"><svg class="i i-bag" aria-hidden="true" viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7.5h15L21 21H3L4.5 7.5Zm4 .5V6a3.5 3.5 0 1 1 7 0v2"/></svg><p>Your bag is empty.</p><a class="btn " href="/plant-shop/">Explore plants <svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a></div></section></div></main>
+<footer><div class="wrap"><div class="footgrid"><div><a class="brand" href="/"><svg viewBox="190 186 1020 769" aria-hidden="true" class="symbol"><g transform="translate(700 540) scale(1.25)" fill="none" stroke="none">
+      <path d="M 0 0 C -130 -160 -330 -138 -360 0 C -390 138 -134 163 0 0 C 134 -163 390 -138 360 0 C 330 138 130 160 0 0 Z" fill="none" stroke="currentColor" stroke-width="68" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M0 -30 C4 -105 0 -145 0 -185" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/>
+      <path d="M2 -130 C34 -186 85 -199 118 -184 C99 -134 57 -112 2 -130 Z" fill="currentColor"/>
+      <path d="M-8 -106 C-58 -154 -105 -154 -130 -126 C-92 -88 -51 -84 -8 -106 Z" fill="currentColor"/>
+      <path d="M8 -182 C30 -244 75 -274 112 -266 C107 -205 70 -176 8 -182 Z" fill="currentColor"/>
+      <path d="M0 8 C0 80 -2 132 0 198" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round"/>
+      <path d="M0 76 C-42 114 -92 132 -146 146 M0 95 C46 125 92 141 155 150 M0 128 C-26 165 -57 196 -104 229 M0 128 C32 169 69 199 116 232 M-58 137 C-86 181 -118 202 -160 218 M63 137 C93 179 125 200 169 216 M-102 155 C-136 153 -163 164 -193 186 M103 155 C138 151 168 164 197 186 M-72 178 C-78 210 -93 239 -121 270 M74 178 C81 211 98 238 126 267 M-25 180 C-41 225 -63 260 -90 298 M24 180 C40 225 60 260 88 298 M-5 190 C-5 230 -4 266 -2 315 M-140 148 C-172 136 -207 138 -238 154 M145 149 C176 138 208 138 240 154" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+    </g></svg><span>InfiniteAg</span></a><p>Plant science for homes, businesses and small farms across the South Carolina Lowcountry.</p><a class="tel" href="tel:+18039037059">(803) 903-7059</a></div>
+ <div><h3>Explore</h3><a class="" href="/services/">Services</a><a class="" href="/products/">Products</a><a class="" href="/plant-shop/">Plant shop</a><a class="" href="/our-work/">Our work</a></div>
+ <div><h3>InfiniteAg</h3><a class="" href="/about/">About Dr. Zia</a><a class="" href="/service-areas/">Service areas</a><a class="" href="/faq/">Common questions</a><a class="" href="/contact/">Contact us</a></div>
+ <div class="foot-cta"><a href="/contact/">Book a<br><i>consultation.</i> <svg class="i i-diagonal" aria-hidden="true" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></a></div></div>
+ <div class="baseline"><span>© 2026 InfiniteAg</span><a class="" href="/credits/">Image credits</a><button data-do="up">Back to top <svg class="i i-down" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17m-7.5-7.5L12 20l7.5-7.5"/></svg></button></div></div></footer>
+<dialog id="overlay"></dialog>
+<div id="status" role="status" aria-live="polite"></div>
 </body>
 </html>
