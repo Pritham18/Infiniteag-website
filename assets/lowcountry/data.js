@@ -74,6 +74,8 @@ for(const [slug] of areas) routes['areas/'+slug]='/lawn-care-'+slug+'-sc/';
 for(const [topic] of local) routes['areas/bluffton/'+topic]='/'+topic+'-bluffton-sc/';
 
 function hrefFor(route){
+ const suffix=route.search(/[?#]/);
+ if(suffix>=0)return hrefFor(route.slice(0,suffix))+route.slice(suffix);
  const [page,service,area]=route.split('/');
  if(page==='contact'&&service){
   return routes.contact+'?service='+encodeURIComponent(service)+(area?'&area='+encodeURIComponent(area):'');

@@ -9,14 +9,25 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const base='https://www.infiniteagworld.com';
-const scripts=['js/shop-config','js/plant-data','js/cart-store','lowcountry/media','lowcountry/data','lowcountry/app'].map(name=>'/assets/'+name+'.js');
-const context=vm.createContext({});
+const locations=require('./locations.json');
+const {createHash}=require('node:crypto');
+function versioned(file){
+ const hash=createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
+ return file+'?v='+hash.slice(0,12);
+}
+const scripts=['js/shop-config','js/plant-data','js/cart-store','lowcountry/media','lowcountry/data','lowcountry/content','lowcountry/app'].map(name=>'/assets/'+name+'.js');
+const fontInfo=fs.readdirSync(path.join(root,'assets/lowcountry/fonts'))
+ .filter(file=>file.endsWith('-OFL.txt')).sort()
+ .map(file=>fs.readFileSync(path.join(root,'assets/lowcountry/fonts',file),'utf8')).join('\n\n');
+const context=vm.createContext({fontInfo});
 for(const file of scripts){
  vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 }
-const {routes,esc,header,footerArea,pageContent,areas,local,services,products,price}=
- vm.runInContext('({routes,esc,header,footerArea,pageContent,areas,local,services,products,price})',context);
+const {routes,esc,header,footerArea,pageContent,areas,local,services,products,price,original,mobileBar}=
+ vm.runInContext('({routes,esc,header,footerArea,pageContent,areas,local,services,products,price,original,mobileBar})',context);
 
+// The long service-area pages are rendered at build time.
+for(const [slug,page] of Object.entries(locations))original[slug]=page.sections;
 const descriptions={
  '':'Soil diagnostics, edible gardens, lawn care and indoor farming with plant scientist Dr. Bazgha Zia in Charleston, Bluffton and the South Carolina Lowcountry.',
  services:'Explore soil testing, edible garden design, indoor growing, crop selection, consultations and lawn care for homes and small farms in the South Carolina Lowcountry.',
@@ -47,6 +58,13 @@ const business={
  }))}
 };
 
+business.priceRange='$$';
+business.areaServed.push({'@type':'AdministrativeArea',name:'South Carolina Lowcountry'});
+for(const [name,id] of [['Raised Garden Bed Consultation','raised-garden-beds'],['Edible Landscape Design','edible-landscape-design'],['Yard Diagnosis','yard-diagnosis']]){
+ business.hasOfferCatalog.itemListElement.push({
+  '@type':'Offer',itemOffered:{'@type':'Service',name,url:base+routes['areas/bluffton/'+id]}
+ });
+}
 const links=[];
 const files=new Map();
 for(const [route,url] of Object.entries(routes)){
@@ -57,8 +75,10 @@ for(const [route,url] of Object.entries(routes)){
   heading=(topic?local.find(([slug])=>slug===topic)[1]:'Lawn care')+' in '+title+', SC';
  }
  const pageTitle=esc(heading+' · InfiniteAg');
- const desc=esc(descriptions[route]);
+ const guide=locations[url.split('/')[1]];
+ const desc=esc(guide?.description||descriptions[route]);
  const canonical=base+url;
+ const schema=guide?{...guide.service,url:canonical,provider:{...guide.service.provider,'@id':business['@id']}}:!route?business:null;
  const privatePage=['cart','checkout'].includes(section);
  if(!privatePage)links.push('  <url><loc>'+canonical+'</loc></url>');
  const background=/^<section class="(hero|cover)"/.test(body);
@@ -83,9 +103,9 @@ ${privatePage?'<meta name="robots" content="noindex,follow">':''}
 <link rel="preload" href="/assets/lowcountry/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/lowcountry/fonts/editorial.woff2" as="font" type="font/woff2" crossorigin>
 ${!route?'<link rel="preload" href="/assets/lowcountry/media/sprouts.webp" as="image" fetchpriority="high">':''}
-<link rel="stylesheet" href="/assets/lowcountry/style.css">
-${!route?'<script type="application/ld+json">'+JSON.stringify(business).replaceAll('<','\\u003c')+'</script>':''}
-${scripts.map(src=>'<script defer src="'+src+'"></script>').join('\n')}
+<link rel="stylesheet" href="${versioned('/assets/lowcountry/style.css')}">
+${schema?'<script type="application/ld+json">'+JSON.stringify(schema).replaceAll('<','\\u003c')+'</script>':''}
+${scripts.map(src=>'<script defer src="'+versioned(src)+'"></script>').join('\n')}
 <noscript><style>#request,.bag,.quick,.target,.transport,.burger{display:none!important}.nojs{margin:110px auto 24px;padding-inline:5vw}</style></noscript>
 </head>
 <body data-route="${route}">
@@ -94,6 +114,7 @@ ${scripts.map(src=>'<script defer src="'+src+'"></script>').join('\n')}
 <noscript><p class="nojs">For consultations and plant requests, call <a href="tel:+18039037059">(803) 903-7059</a> or enable JavaScript.</p></noscript>
 <main id="content" tabindex="-1">${body}</main>
 <footer>${footerArea()}</footer>
+${mobileBar(route)}
 <dialog id="overlay"></dialog>
 <div id="status" role="status" aria-live="polite"></div>
 </body>
@@ -104,7 +125,7 @@ ${scripts.map(src=>'<script defer src="'+src+'"></script>').join('\n')}
   if(!link.startsWith('/assets/')&&!Object.values(routes).includes(link))throw Error('Broken link '+link+' on '+url);
  }
  for(const [,file] of html.matchAll(/src="(\/assets\/[^"]*)"/g)){
-  if(!fs.existsSync(path.join(root,file)))throw Error('Missing asset '+file);
+  if(!fs.existsSync(path.join(root,file.split("?")[0])))throw Error('Missing asset '+file);
  }
  files.set(url,html);
 }

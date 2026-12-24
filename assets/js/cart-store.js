@@ -109,6 +109,14 @@
     notify();
   }
 
+  // A different tab can edit the saved bag while this page is open.
+  function refresh() {
+    var current = readItems();
+    if (JSON.stringify(current) === JSON.stringify(state)) return;
+    state = current;
+    notify();
+  }
+
   function getItems() {
     return state.map(function (i) { return { productId: i.productId, quantity: i.quantity }; });
   }
@@ -204,6 +212,7 @@
   var api = {
     MAX_QUANTITY: MAX_QTY,
     getItems: getItems,
+    refresh: refresh,
     getEnrichedItems: getEnrichedItems,
     getTotalUnits: getTotalUnits,
     getSubtotalInCents: getSubtotalInCents,

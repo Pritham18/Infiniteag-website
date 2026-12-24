@@ -32,7 +32,7 @@ const badge=s=>`<span class="badge">${icon('pin',15)}${s}</span>`;
 const logo=a('',`<img src="/assets/logo/infiniteag-icon.webp" width="46" height="46" alt=""><span class="brand-text"><span class="brand-name">InfiniteAg</span><span class="brand-line">Smart Growing Systems</span></span>`,'brand');
 const call='<a class="tel" href="tel:+18039037059">(803) 903-7059</a>';
 const urlLink=(href,name)=>`<a href="${esc(href)}" rel="noreferrer noopener" target="_blank">${esc(name)} ${icon('diagonal',14)}</a>`;
-const cover=(pic,name,headline,lead='',action='')=>`<section class="cover">${photo(pic,'bg',true)}<div class="wrap">${stamp(name)}<h1>${headline}</h1><p>${lead}</p>${action}</div></section>`;
+const cover=(pic,name,headline,lead='',action='')=>`<section class="cover">${photo(pic,'bg',true)}<div class="wrap">${pageTrail()}${stamp(name)}<h1>${headline}</h1><p>${lead}</p>${action}</div></section>`;
 const closeButton=`<button aria-label="Close" class="close round" data-do="close">${icon('cross',20)}</button>`;
 const browser=typeof document!=='undefined';
 const main=browser&&$('main'), topbar=browser&&$('header'), footer=browser&&$('footer'), modal=browser&&$('dialog');
@@ -48,21 +48,34 @@ const quantities=()=>Object.fromEntries(cartStore.getItems().map(({productId,qua
 let path=[],index=0,chapter=0,lastFocus,detailId='',qty=1,navTimer,noticeTimer;
 const state={filter:'All',search:'',inquiry:{},delivery:{},cart:quantities()};
 function header(){
- const groups=[['services','Services',services.map(s=>[s.id,s.name,s.image])],['products','Products',products.map(([k,n,,pic])=>[k,n,pic])]];
+ const groups=[['services','Services',services.map(s=>[s.id,s.name,s.image])],['products','Products',products.map(([k,n,,pic])=>[k,k==='software'?'Soil & crop dashboard':n,pic])]];
  return `<div class="navwrap wrap">${logo}<nav aria-label="Main navigation">
  ${groups.map(([id,name,group])=>`<div class="group"><a class="navitem" href="${hrefFor(id)}">${name}</a><button data-dropdown="${id}" aria-controls="drop-${id}" aria-label="Show ${name.toLowerCase()} menu" aria-expanded="false">${icon('drop',15)}</button>
- <div class="drop" id="drop-${id}" hidden>${group.map(([k,n,pic])=>a(id+'/'+k,photo(pic)+n+icon('diagonal',15))).join('')}${link(id,'All '+name.toLowerCase())}</div></div>`).join('')}
- ${a('work','Our work','navitem')}${a('about','About','navitem')}${a('shop','Plant shop','navitem')}</nav>
- <div class="right"><button data-do="bag" class="bag" aria-label="Open plant bag">${icon('bag',23)}<span class="count" hidden></span></button>
+ <div class="drop" id="drop-${id}" hidden>${group.map(([k,n,pic])=>a(id+'/'+k,photo(pic)+menuLabel(k,n)+icon('diagonal',15))).join('')}${quickLinks(id)}${link(id,'All '+name.toLowerCase())}</div></div>`).join('')}
+ ${a('work','Our work','navitem')}${a('about','About','navitem')}${a('shop','Plant shop','navitem')}${a('contact','Contact','navitem nav-contact')}</nav>
+ <div class="right"><a class="navtel" aria-label="Call InfiniteAg at (803) 903-7059" href="tel:+18039037059">${icon('phone',19)}<span>(803) 903-7059</span></a><button data-do="bag" class="bag" aria-label="Open plant bag">${icon('bag',23)}<span class="count" hidden></span></button>
  ${btn('contact','Book a consultation','navbook')}<button data-do="menu" class="burger" aria-label="Open menu">${icon('menu',26)}</button></div></div>`;
 }
-function footerArea(){
- return `<div class="wrap"><div class="footgrid"><div>${logo}<p>Plant science for homes, businesses and small farms across the South Carolina Lowcountry.</p>${call}</div>
- <div><h3>Explore</h3>${a('services','Services')}${a('products','Products')}${a('shop','Plant shop')}${a('work','Our work')}</div>
- <div><h3>InfiniteAg</h3>${a('about','About Dr. Zia')}${a('areas','Service areas')}${a('faq','Common questions')}${a('contact','Contact us')}</div>
- <div class="foot-cta"><a href="/contact/">Book a<br><i>consultation.</i> ${icon('diagonal',32)}</a></div></div>
- <div class="baseline"><span>© 2026 InfiniteAg</span>${a('credits','Image credits')}<button data-do="up">Back to top ${icon('down',16)}</button></div></div>`;
+function quickLinks(id){
+ if(id==='services')return `<div class="shortcuts">${a('services#packages','Care packages')}${a('services#problems','Common problems')}</div>`;
+ return `<div class="shortcuts">${InfiniteAgPlantCatalog.categories.map(c=>a('shop?category='+c.slug,c.label)).join('')}</div>`;
 }
+function crumbs(items){
+ return `<div class="bread" aria-label="Breadcrumb">${a('','Home')}${items.map(([k,t],i)=>`<span aria-hidden="true">/</span>${i===items.length-1?`<span aria-current="page">${esc(t)}</span>`:a(k,esc(t))}`).join('')}</div>`
+}
+function footerArea(){
+ return `<div class="wrap"><div class="footgrid"><div>${logo}<p>Smart Growing Solutions for Homes, Businesses &amp; Communities<br><br>Serving Charleston, Mount Pleasant, Summerville &amp; the SC Lowcountry</p>${call}</div>
+ <div><h3>Explore</h3>${a('services','Services')}${a('products','Products')}${a('shop','Plant shop')}${a('work','Our work')}${a('#how-it-works','How it works')}</div>
+ <div><h3>InfiniteAg</h3>${a('about#plant-scientist','About Dr. Zia')}${a('areas','Service areas')}${a('faq','Common questions')}${a('contact','Contact us')}${a('cart','Your cart')}</div>
+ <div class="foot-cta">${a('contact','Book a<br><i>consultation.</i> '+icon('diagonal',32))}</div></div>
+ <div class="foot-rows">
+ <div>${a('services','Services') }${services.map(s=>a('services/'+s.id,s.name)).join('')}${a('services#packages','Packages')}</div>
+ <div>${a('products','Products')}${a('products/software','Soil & crop dashboard')}${a('products/apps','Apps & sensors')}${a('products/plants','Seasonal & year-round plants')}${a('products/biological-controls','Biological controls')}</div>
+ <div>${a('areas','Service areas')}${areas.map(([id,name])=>a('areas/'+id,name)).join('')}</div>
+ <div class="legal-note"><button data-notice="privacy">Privacy Policy</button><button data-notice="terms">Terms of Service</button></div></div>
+ <div class="baseline"><span>© 2026 InfiniteAg. All rights reserved.</span>${a('credits','Image credits')}<button data-do="up">Back to top ${icon('down',16)}</button></div></div>`;
+}
+
 function cta(){
  return `<section class="closing">${photo('house','bg')}<div class="wrap reveal"><h2>What would you<br>like to <i>grow?</i></h2>${btn('contact','Book a consultation','lime')}</div></section>`;
 }
@@ -89,21 +102,18 @@ function home(){
    </div>
   </div>
  </section>
- <section id="start" class="wrap home-services pad">
-  <div class="section-line reveal"><div>${stamp('Our services')}<h2>What does your<br>space <i>need?</i></h2></div>
+ ${homeIntro()}<section id="services-preview" class="wrap home-services pad">
+  <div class="section-line reveal"><div>${stamp(original.home[3].title)}<h2>What does your<br>space <i>need?</i></h2></div>
   <div><p>Tell us where you grow and what you’re trying to do. Two questions will point you to a service.</p><button class="link" data-do="finder">Help me choose ${icon('arrow',18)}</button></div></div>
   <div class="chooser reveal">
    <div class="chooser-photo">${photo(s.image,'bg')}<div class="plate">Fig. ${num(chapter+1)} &nbsp; / &nbsp; ${s.name}</div></div>
-   <div class="serv-list">${services.map((d,i)=>`<article class="service ${i===chapter?'selected':''}"><button data-topic="${i}" aria-expanded="${i===chapter}" aria-controls="desc-${i}"><small>${num(i+1)}</small>${d.name}${icon('plus')}</button><div id="desc-${i}" class="serv-copy" ${i===chapter?'':'inert'}><div><p>${d.lead}</p>${link('services/'+d.id,'View service')}</div></div></article>`).join('')}</div>
+   <div class="serv-list">${services.map((d,i)=>`<article class="service ${i===chapter?'selected':''}"><button data-topic="${i}" aria-expanded="${i===chapter}" aria-controls="desc-${i}"><small>${num(i+1)}</small>${d.name}${icon('plus')}</button><div id="desc-${i}" class="serv-copy" ${i===chapter?'':'inert'}><div><p>${homeLead(d)}</p>${link('services/'+d.id,'View service')}</div></div></article>`).join('')}</div>
   </div>
  </section>
- <section class="founder"><div class="wrap two pad"><div class="reveal">${stamp('Meet the scientist')}<h2>Dr. Bazgha <i>Zia.</i></h2>
- <p>Why are the tomatoes thriving on one side of your yard and struggling on the other? That’s the kind of question plant scientist Dr. Bazgha Zia brings to a site visit.</p>
- <p>She leads InfiniteAg, helping Lowcountry growers use what they learn about their soil, light and water to decide what to plant and where.</p>${btn('about','Meet Dr. Zia','outline')}</div>
- <figure class="portrait reveal">${photo('zia')}<figcaption>Dr. Bazgha Zia<span>Plant scientist, InfiniteAg</span></figcaption></figure></div></section>
+ ${founderSection()}${productShelf()}${whySection()}${processSection()}
  <section class="wrap pad shelf"><div class="row-head reveal"><div>${stamp('Plant shop')}<h2>From our <i>collection.</i></h2></div>${btn('shop','Shop all '+plants.length+' plants','outline')}</div>
  <div class="plantgrid reveal">${['rosemary','camellias','tomatoes','blueberries'].map(k=>plantCard(item(k))).join('')}</div></section>
- ${cta()}`
+ ${oldClose(original.home[6])}`
 }
 function slideCopy(){
  const s=field[index];
@@ -148,13 +158,63 @@ function setTopic(i){
  });
 }
 
-function servicesPage(){
- return cover('garden','InfiniteAg services','Your growing <i>plan.</i>','From an unruly lawn to an indoor harvest, start with a site visit and a plan for the space you have.','<button class="btn lime" data-do="finder">Help me choose '+icon("arrow",18)+'</button>')+
- `<section class="wrap pad"><div class="section-line reveal"><div>${stamp('Ways we can help')}<h2>Find a <i>service.</i></h2></div>${link('contact','Ask Dr. Zia where to start')}</div>
- <div class="directory">${services.map((s,i)=>a('services/'+s.id,`<div class="crop">${photo(s.image)}<span class="round">${icon('diagonal')}</span></div><h3>${s.name}</h3><p>${s.lead}</p>`,'entry reveal')).join('')}</div></section>
- <div class="ink"><section class="wrap pad pair"><div>${stamp('Ongoing support')}<h2>Seasonal <i>care.</i></h2><p class="below">Choose how much help you’d like after the initial assessment.</p>${btn('contact/lawn','Discuss a care plan','outline')}</div>${qList(packages)}</section></div>
- ${faqBlock(questions.slice(0,3))}${cta()}`
+function words(t){return esc(t).replace(/ (?=[.,!?])/g,'').replaceAll('(803) 903-7059',call)}
+function copy(ps){return ps.map(p=>`<p>${words(p)}</p>`).join('')}
+function listOf(ls){return ls?.length?`<ul class="ticks">${ls.map(x=>`<li>${icon('check',16)} <span>${words(x)}</span></li>`).join('')}</ul>`:''}
+function accent(t,last=2){
+ const parts=t.split(' '),n=parts.length===1?0:Math.max(1,parts.length-last);
+ return (n?esc(parts.slice(0,n).join(' '))+' ':'')+'<i>'+esc(parts.slice(n).join(' '))+'</i>';
 }
+function heading(s,level=2,cl=''){
+ return `${s.tag?stamp(esc(s.tag)):''}<h${level} class="story-title ${cl}">${accent(s.title)}</h${level}>`
+}
+function folds(items,opt={}){
+ return `<div class="questions ${opt.cl||''}">${items.map((s,i)=>`<details ${opt.name?'name="'+opt.name+'"':''} ${opt.open===i?'open':''}><summary>${opt.num?`<small>${num(i+1)}</small>`:''}<span>${s.tag?`<small>${esc(s.tag)} </small>`:''}${esc(s.title)}</span>${icon('plus',21)}</summary><div class="fold-copy">${copy(s.ps)}${listOf(s.ls)}${opt.after?opt.after(i,s):''}</div></details>`).join('')}</div>`;
+}
+function homeIntro(){
+ const s=original.home[0];
+ return `<section id="start" class="wrap pad manifesto reveal"><div>${heading(s)}</div><div>${copy(s.ps)}<div class="actions">${link('#how-it-works','How it works','down')}${link('products','Explore products')}</div></div><div class="scope">${s.strips[1]}</div></section>`;
+}
+function serviceOriginal(d,group=original.home[3]){return group.items[{soil:2,gardens:1,indoor:0,varieties:3,consultation:4}[d.id]]}
+function homeLead(d){
+ const s=serviceOriginal(d);
+ return s?(s.title.toLowerCase()===d.name.toLowerCase()?'':'<strong>'+esc(s.title)+'</strong> · ')+words(s.ps[0]):d.lead
+}
+function founderSection(){
+ const s=original.home[1];
+ return `<section class="founder"><div class="wrap two pad"><div class="reveal">${heading(s)}${copy(s.ps)}${btn('about#plant-scientist','Meet Dr. Zia','outline')}</div>
+ <figure class="portrait reveal">${photo('zia')}<figcaption>Dr. Bazgha Zia<span>Plant scientist, InfiniteAg</span></figcaption></figure></div></section>`;
+}
+function productShelf(){
+ const s=original.home[2],dest=['software','apps','plants','biological-controls'];
+ return `<section class="wrap pad home-tools"><div class="row-head reveal"><div>${heading(s)}</div>${link('products','All products')}</div>
+ <div class="toolset reveal">${s.items.map((item,i)=>a('products/'+dest[i],`<div><span class="folio">${num(i+1)}</span><div><h3>${words(item.title)}</h3>${copy(item.ps)}</div><span class="round">${icon('diagonal',19)}</span></div>`)).join('')}</div>
+ <div class="peek reveal">${photo('water','bg')}<div>${stamp('Interactive preview')}<h2>Inside the <i>garden.</i></h2><div class="actions">${btn('products/apps','Apps & sensors','lime')}${a('products/software','Soil & crop dashboard '+icon('diagonal',17),'secondary')}</div></div><div class="peeknum"><span>Soil temperature</span><strong>74<i>°F</i></strong><small>Sample reading · Raised bed</small></div></div></section>`
+}
+function whySection(){
+ const s=original.home[4];
+ return `<div class="ink"><section class="wrap pad pair"><div class="still reveal">${heading(s)}${link('about','About InfiniteAg')}</div>${folds(s.items,{num:true,open:0,name:'why'})}</section></div>`
+}
+const processPhotos=['garden','soil','pots','beds','harvest'];
+function processSection(){
+ const s=original.home[5];
+ return `<section id="how-it-works" class="wrap pad field-guide"><div class="section-line reveal"><div>${heading(s)}</div>${copy(s.ps)}</div>
+ <div class="two"><figure class="guide-photo">${photo(processPhotos[0],'bg')}<figcaption class="plate">Step 01 &nbsp; / &nbsp; 05</figcaption></figure><div>${folds(s.items,{num:true,name:'process',cl:'process',open:0})}${link('contact','Book a consultation')}</div></div></section>`
+}
+function oldClose(s,route='contact',label='Book a consultation'){
+ return `<section class="closing restore-close">${photo('house','bg')}<div class="wrap reveal">${heading(s)}${copy(s.ps)}${btn(route,label,'lime')}</div></section>`
+}
+function servicesPage(){
+ const [h,group,problems,tiers]=original.services;
+ const symptoms=['lawn','lawn','soil','gardens','varieties','gardens'];
+ return cover('garden',h.tag,accent(h.title),words(h.ps[0]),`<div class="actions"><button class="btn lime" data-do="finder">Help me choose ${icon('arrow',18)}</button>${a('services#packages','Service packages '+icon('down',17),'secondary')}</div>`)+
+ `<section class="wrap pad"><div class="section-line reveal"><div>${heading(group)}</div><div>${link('services#problems','Find a problem','down')}</div></div>
+ <div class="directory">${services.map((s,i)=>{const src=serviceOriginal(s,group);return a('services/'+s.id,`<div class="crop">${photo(s.image)}<span class="round">${icon('diagonal')}</span></div><h3>${src?.title||s.name}</h3>${i===5?"<span class='also'>Additional service</span>":""}<p>${words(src?.ps[0]||s.lead)}</p>`,'entry reveal')}).join('')}</div></section>
+ <div class="ink"><section id="problems" class="wrap pad pair"><div class="still">${heading(problems)}${copy(problems.ps)}</div>${folds(problems.items,{num:true,open:0,name:'symptoms',after:i=>link('services/'+symptoms[i],byId(symptoms[i]).name)})}</section></div>
+ <section id="packages" class="wrap pad pair"><div class="still">${heading(tiers)}${copy(tiers.ps)}<div class="window">${photo('lawn')}</div></div>${folds(tiers.items,{open:0,cl:'packages',after:(i,s)=>btn('contact/package-'+(i+1),s.action,'outline')})}</section>
+ <div class="ink">${faqBlock(questions.slice(0,3))}</div>${cta()}`
+}
+
 function features(items){
  return `<div class="features">${items.map(([title,body],i)=>`<div><small>${num(i+1)}</small><div><h3>${title}</h3><p>${body}</p></div></div>`).join('')}</div>`
 }
@@ -165,42 +225,92 @@ function servicePage(s){
  <div class="ink"><section class="wrap two pad"><div class="photo-box landscape reveal">${photo(s.other)}</div><div class="reveal">${stamp('Plan a visit')}<h2>In the <i>Lowcountry.</i></h2><p class="below">Based in South Carolina, InfiniteAg serves Charleston, Mount Pleasant, Summerville and nearby communities.</p><div class="actions">${btn('contact/'+s.id,'Book a consultation')}${link('areas','View areas')}</div></div></section></div>
  <div class="wrap next-up">${a('services/'+next.id,`<span class="number">Next service</span><h2>${next.name}</h2><span class="round">${icon()}</span>`)}</div>`
 }
+const productIndex={software:1,apps:2,plants:3,'biological-controls':4};
 function productsPage(sel){
  const active=products.find(([k])=>k===sel);
  if(active)return productDetail(active);
- return cover('pots','Products','Tools for <i>growers.</i>','From a tray of herbs to sensors in the soil, choose what you need for the next stage of your project.',btn('shop','Visit the plant shop','lime'))+
- `<section class="wrap pad products">${products.map(([key,title,desc,pic],i)=>a('products/'+key,`<div class="product-photo">${photo(pic)}</div><div><span class="number">/ ${num(i+1)}</span><h2>${title}</h2><p>${desc}</p></div><span class="round">${icon('diagonal')}</span>`,'product-jump reveal')).join('')}</section>${cta()}`
+ const [h]=original.products;
+ return cover('pots',esc(h.tag),accent(h.title),words(h.ps[0]),`<div class="actions">${btn('products/apps','Try the sensor preview','lime') }${a('products/software','Soil & crop dashboard '+icon('diagonal',18),'secondary')}</div>`)+
+ `<section class="wrap pad products">${products.map(([key,title,desc,pic],i)=>{const s=original.products[productIndex[key]];return a('products/'+key,`<div class="product-photo">${photo(pic)}</div><div><span class="number">/ ${num(i+1)} &nbsp; ${esc(s.tag)}</span><h2>${accent(s.title)}</h2>${copy(s.ps)}<span class="product-more">${['Explore the dashboard','See all six app features','Explore biological controls','Browse the plant catalog'][i]} ${icon('arrow',17)}</span></div><span class="round">${icon('diagonal')}</span>`,'product-jump reveal')}).join('')}</section>${oldClose(original.products[5])}`
 }
 function productDetail([id,name,desc,pic,uses]){
- const isPlants=id==='plants',next=products[(products.findIndex(p=>p[0]===id)+1)%products.length];
- return `<div class="fluid"><section class="wrap split overline"><div>${link('products','All products','back')}${stamp(isPlants?'Plant shop':'Selection & guidance')}<h1>${name}</h1><p class="lead">${desc}</p>
- <ul class="tags">${uses.map(t=>`<li>${t}</li>`).join('')}</ul>${btn(isPlants?'shop':'contact/'+id,isPlants?'Shop plants':'Ask about '+name.toLowerCase())}</div><div class="photo-box">${photo(pic,'',true)}</div></section></div>
- <div class="wrap next-up">${a('products/'+next[0],`<span class="number">Next product</span><h2>${next[1]}</h2><span class="round">${icon()}</span>`)}</div>`
+ const s=original.products[productIndex[id]],isPlants=id==='plants';
+ const next=products[(products.findIndex(p=>p[0]===id)+1)%products.length];
+ const more=`<div class="wrap next-up">${a('products/'+next[0],`<span class="number">Next product</span><h2>${next[1]}</h2><span class="round">${icon()}</span>`)}</div>`;
+ if(id==='apps'||id==='software')return techPage(id,s,desc)+more;
+ return `<div class="fluid"><section class="wrap split overline product-story"><div>${link('products','All products','back')}${heading(s,1)}<p class="lead">${words(s.ps[0])}</p>
+ <ul class="tags">${uses.map(t=>`<li>${t}</li>`).join('')}</ul>${btn(isPlants?'shop':'contact/'+id,isPlants?'Shop plants':'Ask about controls')}</div><div class="photo-box">${photo(pic,'',true)}</div></section></div>
+ ${isPlants?categoryShelf():`<section class="wrap pad pair"><div>${stamp('Plant health')}<h2>What’s affecting <i>your plants?</i></h2><p class="below">${desc}</p></div>${features(s.items.map(v=>[esc(v.title),words(v.ps[0])]))}</section>`}${more}`;
 }
-function workPage(){
- return cover('beds','Our work','In the <i>field.</i>','Explore the questions we work on, from where to put the first garden bed to how to light a room of plants.')+
- `<section class="wrap pad"><div class="row-head"><div>${stamp('Six project examples')}<h2>Inside a <i>site visit.</i></h2></div><p class="caption">These examples use illustrative photographs to show the kinds of questions we explore on site.</p></div>
- <div class="gallery">${work.map(([title,pic,,ask],i)=>`<button data-work="${i}" class="shot reveal">${photo(pic)}<span class="round">${icon('plus')}</span><span class="shot-name"><small>${title}</small><strong>${ask}</strong></span></button>`).join('')}</div></section>${cta()}`
+function categoryShelf(){
+ return `<section class="wrap pad growers"><div class="row-head"><h2>Plant <i>catalog.</i></h2>${link('shop','Shop all 33 plants')}</div>
+ <div class="filters" aria-label="Plant categories">${InfiniteAgPlantCatalog.categories.map((c,i)=>`<button data-group="${c.slug}" aria-pressed="${i===0}">${c.label}</button>`).join('')}</div>
+ ${InfiniteAgPlantCatalog.categories.map((c,i)=>`<div data-set="${c.slug}" ${i?'hidden':''}><div class="plantgrid">${plants.filter(p=>p.cat===c.slug).map(plantCard).join('')}</div>${link('shop?category='+c.slug,'Shop '+c.label.toLowerCase())}</div>`).join('')}</section>`
 }
-function showWork(which){
- const [title,pic,service,ask,desc]=work[which];
- showDialog(`<div class="modal-pic">${photo(pic,'',true)}</div><div class="lens-copy">${stamp(title+' · Example')}<h2 id="dialog-title">${ask}</h2><p>${desc}</p>${link('services/'+service,'Explore '+byId(service).name.toLowerCase())}<div class="switcher"><button data-work="${(which+5)%6}" class="round" aria-label="Previous example">${icon('back',18)}</button>${num(which+1)} / 06<button class="round" aria-label="Next example" data-work="${(which+1)%6}">${icon('arrow',18)}</button></div></div>`,'work')
+function techPage(id,s,desc){
+ const apps=id==='apps', other=apps?'software':'apps';
+ const head=`<div class="fluid"><section class="wrap split overline instrument"><div>${link('products','All products','back')}${stamp(apps?'Apps & sensors':'Growing software')}<h1>${apps?'Apps That Keep Your Growing Plan <i>on Track</i>':'Growing Management <i>Software</i>'}</h1><p class="lead">${words(s.ps[0])}</p><div class="actions">${btn('products/'+id+'#features',apps?'Explore six features':'Explore the dashboard','','down')}${link('contact/'+id,'Ask Dr. Zia')}</div></div>
+ <div class="instrument-scene" id="demo">${photo(apps?'water':'rows','bg',true)}<div class="scene-tag">${icon('plant',18)}<span>${apps?'In-ground sensor':'Field record'} &nbsp; / &nbsp; Sample data</span></div><div id="instrument-body">${apps?meter():recordCard()}</div></div></section></div>`;
+ const body=apps?appFeatures(s):records(s);
+ return head+body+`<section class="wrap pair pad tech-foot"><div>${stamp('Selection & setup')}<h2>For <i>your space.</i></h2></div><div>${copy(apps?[s.items.at(-1).ps[1]]:[desc])}<div class="actions">${btn('contact/'+id,'Ask about setup')}${link('products/'+other,apps?'Soil & crop dashboard':'Apps & sensors')}</div></div></section>`;
 }
-function aboutPage(){
- return `<div class="fluid"><section class="wrap split overline about"><div>${stamp('About InfiniteAg')}<h1>Meet Dr.<br>Bazgha <i>Zia.</i></h1><p class="lead">A plant scientist working with gardeners and small growers in the South Carolina Lowcountry.</p>${btn('contact','Talk to Dr. Zia')}</div><div class="photo-box personal">${photo('zia','',true)}</div></section></div>
- <section class="wrap pad pair"><h2>A scientist’s <i>eye.</i></h2><div><p class="lead">Two gardens on the same street can have entirely different soil, light and drainage. Dr. Zia starts by finding out what’s happening in yours.</p><p>Her work at InfiniteAg brings soil testing, crop selection and growing system design to residential yards, indoor spaces and small farms. The goal is a plan you can follow, whether you want an herb bed near the back door or a room for growing greens.</p>${link('services','Explore our services')}</div></section>
- <div class="ink"><section class="wrap pad two"><div class="photo-box landscape reveal">${photo('planting')}</div><div class="reveal">${stamp('Our approach')}<h2>On <i>your site.</i></h2><p class="below">On a first visit we look for clues together. Show us the spot that dries first, the bed that never quite takes off or the space you want to put to use.</p>${btn('work','Explore our work','outline')}</div></section></div>${cta()}`
+function appFeatures(s){
+ const rows=s.items.map(x=>({...x,ps:x.ps.slice(0,1)}));
+ return `<div id="features" class="ink"><section class="wrap pad"><div class="section-line"><div>${stamp('Apps')}<h2>Between <i>visits.</i></h2></div><p>Choose a feature to see how it could work in a garden. These examples use sample data.</p></div>
+ <div class="two app-feat"><div class="idea" aria-live="polite">${appIdea(0)}</div>${folds(rows,{open:0,name:'use-case',num:true,cl:'app-list'})}</div></section></div>`;
+}
+function records(s){
+ return `<div class="ink" id="features"><section class="wrap pad"><div class="section-line"><div>${stamp('Software')}<h2 class="story-title">${accent(s.items[0].title,1)}</h2></div>${copy(s.items[0].ps)}</div><div class="record-area">${recordTable()}</div>
+ <div class="section-line season"><div>${stamp('Growing calendar')}<h2 class="story-title">${accent(s.items[1].title,1)}</h2></div>${copy(s.items[1].ps)}</div><div id="crop-track">${seasonTrack()}</div></section></div>`
 }
 
+function example(i){return original['our-work'][1].items[[4,1,3,2,0,5][i]]}
+function workPage(){
+ const [h,project,reviews]=original['our-work'],invite=reviews.items[0];
+ return cover('beds',h.tag,accent(h.title),words(h.ps[0]),'<div class="work-label">Illustrative examples · Client photos coming soon</div>')+
+ `<section class="wrap pad"><div class="row-head">${headingInBox(project)}<p class="caption">These six examples use illustrative photographs. Select an example to see what we look for on site.</p></div>
+ <div class="gallery">${work.map(([title,pic,,ask],i)=>`<button data-work="${i}" class="shot reveal">${photo(pic)}<span class="round">${icon('plus')}</span><span class="shot-name"><small>${esc(example(i).title)}</small><strong>${ask}</strong></span></button>`).join('')}</div>
+ <div class="after-work">${copy([example(5).ps[1]])}${link('contact?service=project','Share a project')}</div></section>
+ <div class="ink"><section class="wrap pad pair"><div>${heading(reviews)}${copy(reviews.ps)}</div><div><h3>${esc(invite.title)}</h3>${copy(invite.ps)}${btn('contact?service=project','Contact InfiniteAg')}</div></section></div>`
+}
+function headingInBox(s){return '<div>'+heading(s)+'</div>'}
+function showWork(which){
+ const [title,pic,service,ask,desc]=work[which],s=example(which);
+ showDialog(`<div class="modal-pic">${photo(pic,'',true)}</div><div class="lens-copy">${stamp(esc(s.title)+' · Example')}<h2 id="dialog-title">${ask}</h2>${copy([s.ps[0],desc])}${link('services/'+service,'Explore '+byId(service).name.toLowerCase())}<div class="switcher"><button data-work="${(which+5)%6}" class="round" aria-label="Previous example">${icon('back',18)}</button>${num(which+1)} / 06<button class="round" aria-label="Next example" data-work="${(which+1)%6}">${icon('arrow',18)}</button></div></div>`,'work')
+}
+function aboutPage(){
+ const [mission,s,close]=original.about;
+ return `<div class="fluid"><section class="wrap split overline about"><div>${pageTrail()}${heading(mission,1)}<p class="lead">${words(mission.ps[0])}</p>${btn('about#plant-scientist','Meet Dr. Zia','','down')}</div><div class="photo-box personal">${photo('zia','',true)}</div></section></div>
+ <section id="plant-scientist" class="wrap pad pair"><div class="still">${heading(s)}<p>Plant Scientist</p>${listOf(s.ls)}</div><div class="profile">${copy(s.ps)}${link('services','Explore our services')}</div></section>
+ <div class="ink"><section class="wrap pad two"><div class="photo-box landscape reveal">${photo('planting')}</div><div class="reveal">${stamp('Our approach')}<h2>On <i>your site.</i></h2><p class="below">On a first visit we look for clues together. Show us the spot that dries first, the bed that never quite takes off or the space you want to put to use.</p>${btn('work','Explore our work','outline')}</div></section></div>${oldClose(close)}`
+}
+function topicLinks(){
+ return `<div class="places">${local.map(([key,t])=>a('areas/bluffton/'+key,t+icon('diagonal',18))).join('')}</div>`
+}
+function localChapter(s,i,pic,dest,action){
+ if(!s.items.length)return `<div class="midband"><section class="wrap"><div>${heading(s)}${copy(s.ps)}</div>${btn(dest,action,'lime')}</section></div>`;
+ const left=`<div class="still">${heading(s)}${i===0?`<div class="window">${photo(pic)}</div>`:copy(s.ps)}${listOf(s.ls)}</div>`;
+ const right=`<div>${i===0?copy(s.ps):''}${folds(s.items,{open:i===0?undefined:0,num:true,name:'location-'+i})}</div>`;
+ return `<div class="local-block ${i===1?'ink':''}"><section class="wrap pair pad">${left}${right}</section></div>`
+}
 function areasPage(id,topic){
  const found=place(id),sub=found?.[0]==='bluffton'?local.find(t=>t[0]===topic):null;
- if(!found)return `${cover('glass','Service areas','Across the <i>Lowcountry.</i>','Find your community to explore lawn care, soil assessment and garden planning near you.')}<section class="wrap pad pair"><div><h2>Where we <i>visit.</i></h2><p class="below">For other locations, call ${call} to check availability.</p></div>${areaLinks()}</section>${cta()}`;
- const [slug,name,desc]=found;
- const garden=sub?byId(sub[2]):byId('lawn');
- return `${cover(sub?garden.image:'lawn',name+', South Carolina',(sub?sub[1]:'Lawn care')+' in <i>'+name+'.</i>',sub?sub[3]:desc,btn('contact/'+garden.id+'/'+slug,'Request a visit','lime'))}
- <section class="wrap pad pair"><div>${stamp('Local services')}<h2>${sub?garden.ask:'Plan for <i>your site.</i>'}</h2><p class="below">${sub?desc:'Choose a service or request a consultation to talk through the space with a plant scientist.'}</p>${link('areas','All service areas')}</div>
- <div class="places">${(slug==='bluffton'&&!sub?local.map(([k,t])=>[t,'areas/bluffton/'+k]):services.map(s=>[s.name,'services/'+s.id])).map(([t,k])=>a(k,t+icon('diagonal',18))).join('')}</div></section>${cta()}`;
+ if(!found)return `${cover('glass','Service areas','Across the <i>Lowcountry.</i>','Find your community to explore lawn care, soil assessment and garden planning near you.')}<section class="wrap pad pair"><div><h2>Where we <i>visit.</i></h2><p class="below">For other locations, call ${call} to check availability.</p></div>${areaLinks()}</section><div class="ink"><section class="wrap pad pair"><div>${stamp('Bluffton')}<h2>In your <i>garden.</i></h2></div>${topicLinks()}</section></div>${cta()}`;
+ const [city,name,desc]=found,route=path.join('/'),slug=routes[route].split('/')[1],sections=original[slug];
+ const h=sections[0],faq=sections.at(-3),quote=sections.at(-2),related=sections.at(-1),dest=route+'#quote-form';
+ const pic={'yard-diagnosis':'weeds','edible-landscape-design':'harvest','raised-garden-beds':'beds','soil-health-assessment':'soil'}[topic]||'lawn';
+ const label={'yard-diagnosis':'Request a Diagnosis','edible-landscape-design':'Request a Garden Design Consultation','raised-garden-beds':'Request a Raised Bed Consultation','soil-health-assessment':'Request a Soil Assessment'}[topic]||h.action;
+ let j=0;
+ return `${cover(pic,esc(h.tag),accent(h.title,name.split(' ').length+1),words(h.ps[0]),`<div class="actions local-actions">${btn(dest,esc(h.action),'lime')}<a href="tel:+18039037059" class="secondary">Call or Text (803) 903-7059 ${icon('phone',16)}</a></div>`)}
+ <div class="wrap local-top">${crumbs([['areas','Service areas'],...(sub?[['areas/bluffton','Bluffton']]:[]),[route,sub?sub[1]:name]])}${link(route+'#faq','Local questions','down')}</div>
+ ${sections.slice(1,-3).map(s=>localChapter(s,s.items.length?j++:0,sub?byId(sub[2]).other:'soil',dest,label)).join('')}
+ <div class="local-questions"><section class="wrap pad pair" id="faq"><div>${heading(faq)}${link(dest,h.action,'down')}</div>${folds(faq.items,{open:0,cl:'local-faq'})}</section></div>
+ <div class="ink"><section id="quote-form" class="wrap pad contact-top"><div>${heading(quote)}${copy(quote.ps.slice(0,-2))}<div class="contact-us">${copy([quote.ps.at(-2)])}<a href="sms:+18039037059" class="link">Text us ${icon('diagonal',16)}</a></div></div><div class="panel">${requestForm(false,quote,city,topic||'lawn')}</div></section></div>
+ <section class="wrap pad nearby"><div class="section-line">${headingInBox(related)}<p>${sub?sub[3]:desc}</p></div><div class="related">${related.targets.map(([dest,t,desc])=>`<a href="${esc(dest)}"><h3>${esc(t.replace(' →',''))} ${icon('diagonal',19)}</h3><p>${words(desc)}</p></a>`).join('')}</div>
+ ${city==='bluffton'?`<div class="extra-links">${local.map(([k,t])=>k!==topic?link('areas/bluffton/'+k,t):'').join('')}</div>`:''}
+ <div class="extra-links">${city==='charleston'?link('areas/mount-pleasant','Mount Pleasant, SC')+link('areas/summerville','Summerville, SC'):''}${link('areas','All service areas')}${link('services','All services')}${link(dest,h.action,'arrow')}</div></section>`;
 }
+
 const category=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const highlights=['tomatoes','rosemary','camellias','blueberries','mint','gardenias','strawberries','okra','chives','hot-peppers','hydrangeas','figs'];
 const ordered=[...highlights.map(item).filter(Boolean),...plants.filter(p=>!highlights.includes(p.id))];
@@ -208,15 +318,15 @@ function plantCard(p){
  const n=state.cart[p.id]||0;
  return `<div class="plant" data-sku="${p.id}"><button class="plant-img" data-view="${p.id}" aria-label="View ${p.name}">${photo('shop-'+p.id)}</button>
  <div class="info"><div><small>${category(p.cat)}</small><h3><button data-view="${p.id}">${p.name}</button></h3></div><span>${price}</span></div>
- <button class="quick round" data-add="${p.id}" ${p.availability?"":"disabled"} aria-label="Add ${p.name} to bag">${n?String(n):icon('plus',20)}</button></div>`
+ <button class="quick round" data-add="${p.id}" ${p.availability?"":"disabled"} aria-label="Add ${p.name} to bag">${n?String(n):icon('plus',20)}</button>${path[0]==='shop'?quickAmount(p):''}</div>`
 }
 function shopPage(){
- return `<div class="fluid"><section class="wrap shop overline">
- <div class="shophead"><div>${stamp('Local delivery · South Carolina')}<h1>Plant <i>shop.</i></h1></div><p>All plants are ${price} each. Availability varies by season. Photos show the variety or produce, and plant sizes may vary.</p></div>
+ return `<div class="fluid"><section class="wrap shop overline">${pageTrail()}
+ <div class="shophead"><div>${stamp('Local delivery · South Carolina')}<h1>Plant <i>shop.</i></h1></div><div class="shop-original">${stamp('Order Plants')}${copy(original['plant-shop'][0].ps)}<p class="fine">Local delivery only. ${original['plant-shop'][1].ps.at(-1)}</p></div></div>
  <div class="tools"><div class="filters">${['All','Herbs','Shrubs','Vegetables','Fruits'].map(k=>`<button data-filter="${k}" aria-pressed="${state.filter===k}">${k==='All'?'All':k}</button>`).join('')}</div>
  <label class="find">${icon('search',19)}<input placeholder="Search plants" aria-label="Search plants" type="search" value="${esc(state.search)}"></label></div>
- <div class="shop-meta"><span id="matches" role="status">${ordered.length} plants</span><button data-do="bag">View bag (<span class="bagnum">${count()}</span>) ${icon('arrow',17)}</button></div>
- <div id="results" class="plantgrid">${ordered.map(plantCard).join("")}</div></section></div>
+ <div class="shop-meta"><div><span id="matches" role="status">${ordered.length} plants</span></div><button data-bulk aria-pressed="${!!state.bulk}">${state.bulk?"Hide quantities":"Choose quantities"}</button><button data-do="bag">View bag (<span class="bagnum">${count()}</span>) ${icon('arrow',17)}</button></div>
+ <h2 class="read-only">Plant Catalog</h2><div id="results" class="plantgrid ${state.bulk?'bulk':''}">${ordered.map(plantCard).join("")}</div></section></div>
  <div class="ink"><div class="wrap pad pair"><h2>Need help <i>choosing?</i></h2><div><p>Tell us about the light, soil and room you have to grow. We can help narrow down the choices.</p>${link('services/varieties','Plant selection')}</div></div></div>`
 }
 function filterShop(){
@@ -228,7 +338,7 @@ function filterShop(){
 }
 function stepper(id,n,max=maxPlants){
  const name=id==='detail'?'selection':item(id).name;
- return `<div class="stepper"><button data-id="${id}" data-change="-1" aria-label="Decrease ${name} quantity" ${n<=1?'disabled':''}>${icon('minus',16)}</button><span aria-live="polite">${n}</span><button data-id="${id}" data-change="1" aria-label="Increase ${name} quantity" ${n>=max?'disabled':''}>${icon('plus',16)}</button></div>`;
+ return `<div class="stepper"><button data-id="${id}" data-change="-1" aria-label="Decrease ${name} quantity" ${n<=1?'disabled':''}>${icon('minus',16)}</button><input aria-label="${esc(name)} quantity" data-count="${id}" inputmode="numeric" type="number" min="1" max="${max}" value="${n}"><button data-id="${id}" data-change="1" aria-label="Increase ${name} quantity" ${n>=max?'disabled':''}>${icon('plus',16)}</button></div>`;
 }
 function showPlant(id){
  detailId=id;qty=1; const p=item(id);
@@ -245,6 +355,7 @@ function notify(message){
  noticeTimer=setTimeout(()=>{s.classList.remove('on');s.innerHTML=''},3400)
 }
 function updateBag(){
+ syncAmounts();
  const n=count();
  for(const b of all('.count,.bagnum')){b.textContent=n;b.hidden=!n&&b.matches('.count')}
  $('.bag').setAttribute('aria-label','Open plant bag, '+n+' items');
@@ -266,7 +377,7 @@ function adjust(id,n){
  updateBag();
 }
 function itemsHTML(edit=true){
- return cartItems().map(p=>`<div class="item-row">${photo('shop-'+p.id)}
+ return cartItems().map(p=>`<div class="item-row" data-line="${p.id}">${photo('shop-'+p.id)}
  <div><h3>${p.name}</h3>${edit?stepper(p.id,state.cart[p.id]):`<span>${state.cart[p.id]} × ${price}</span>`}</div>
  <div><b>${dollars(state.cart[p.id])}</b>${edit?`<button class="remove" data-remove="${p.id}" aria-label="Remove ${p.name}">Remove</button>`:''}</div></div>`).join('');
 }
@@ -274,7 +385,7 @@ function summary(){
  return `<div class="subtotal"><span>Plant subtotal</span><span>${dollars(count())}</span></div><p class="fine">Delivery, tax and availability are confirmed separately.</p>`
 }
 function bagContent(){
- return `<h2 id="dialog-title">Plant <i>bag.</i> <sup>${count()}</sup></h2>${count()?`<div class="items">${itemsHTML()}</div><div class="draw-foot">${summary()}${btn('checkout','Review request','wide','arrow')}${a('shop','Continue shopping','return')}</div>`:`<div class="empty">${icon('bag',54)}<p>Your bag is empty.</p>${btn('shop','Explore plants')}</div>`}`
+ return `<h2 id="dialog-title">Plant <i>bag.</i> <sup>${count()}</sup></h2>${count()?`<div class="items">${itemsHTML()}</div><div class="draw-foot">${summary()}${btn('checkout','Review request','wide','arrow')}${a('shop','Continue shopping','return')}</div>`:`<div class="empty">${icon('bag',54)}<p>Your cart is empty.</p><p>${original.cart[1].ps[0]}</p>${btn('shop','Explore plants')}</div>`}`
 }
 function bag(){
  showDialog(bagContent(),'drawer');
@@ -288,55 +399,88 @@ function refreshBag(){
  else if(path[0]==='checkout')main.innerHTML=checkoutPage();
 }
 
-const optionList=[...services.map(s=>[s.id,s.name]),...products.slice(0,3).map(([k,t])=>[k,t]),['plants','Plant delivery']];
-function fieldbox(k,label,options={}){
- const val=(options.delivery?state.delivery:state.inquiry)[k]||'';
- return `<label class="form-field ${options.full?'span':''}"><span>${label} ${options.optional?'<small>(optional)</small>':''}</span><input name="${k}" autocomplete="${options.complete||k}" type="${options.type||'text'}" value="${esc(val)}" maxlength="120" ${options.optional?'':'required'} ${options.type==='tel'?'pattern="[0-9 \\(\\)+.\\-]{7,26}" title="Enter a phone number"':''} ${options.zip?'inputmode="numeric" pattern="[0-9]{5}" title="Enter a five-digit ZIP code"':''}></label>`
+const optionList=[
+ ...original.contact[1].options.map((title,i)=>[['','lawn','soil','yard-diagnosis','edible-landscape-design','raised-garden-beds','indoor','assessment','custom'][i],title]),
+ ['gardens','Yard to Table'],['varieties','Best-Suited Variety Selection'],['consultation','Consultation'],
+ ...products.slice(0,3).map(([k,t])=>[k,t]),['plants','Plant delivery'],
+ ...original.services[3].items.map((s,i)=>['package-'+(i+1),s.title]),['project','Share a completed project']
+];
+function optionsFor(q){
+ const options=new Map(optionList);
+ for(const t of q.options){
+  let key=optionList.find(([,s])=>s===t)?.[0];
+  if(key==null)key=t.startsWith('Lawn Care')?'lawn':t.startsWith('Raised Garden')?'raised-garden-beds':t.startsWith('Soil Health')?'soil':t;
+  options.set(key,t)
+ }
+ return [...options];
 }
-function requestForm(order){
+function fieldbox(k,label,opts={}){
+ const val=(opts.delivery?state.delivery:state.inquiry)[k]??opts.initial??'';
+ return `<label class="form-field ${opts.full?'span':''}"><span>${label} ${opts.optional?'<small>(optional)</small>':''}</span><input name="${k}" autocomplete="${opts.complete||k}" type="${opts.type||'text'}" value="${esc(val)}" maxlength="${opts.limit||120}" ${opts.optional?'':'required'} ${opts.type==='tel'?'inputmode="tel" title="Enter a phone number"':''} ${opts.zip?'inputmode="numeric" pattern="[0-9]{5}" title="Enter a five-digit ZIP code"':''}></label>`
+}
+function messageBox(k,label,hint,s){
+ return `<label class="form-field span"><span>${label} <small>(optional)</small></span><textarea name="${k}" rows="3" maxlength="1000" placeholder="${esc(hint)}">${esc(s[k])}</textarea></label>`
+}
+function requestForm(order,q=original.contact[1],city='',topic=''){
  const o={delivery:order},s=order?state.delivery:state.inquiry;
- const service=path[1]||s.topic;
- if(!order&&place(path[2]))s.city=place(path[2])[1];
+ const service=topic==='soil-health-assessment'?'soil':topic||s.topic||'';
+ const list=optionsFor(q);
  return `<form class="formgrid" id="request" method="post" action="/api/send-lead" data-mode="${order?'delivery':'inquiry'}">
- ${!order?`<label class="form-field span"><span>What can we help with?</span><select name="topic"><option value="">I’m not sure yet</option>${optionList.map(([value,name])=>`<option value="${value}" ${value===service?'selected':''}>${name}</option>`).join('')}</select></label>`:''}
- ${fieldbox('name','Full name',{...o,full:true})}${fieldbox('tel','Phone',{...o,type:'tel'})}${fieldbox('email','Email',{...o,type:'email'})}
- ${order?fieldbox('street','Street address',{...o,full:true,complete:'street-address'}):''}
- ${fieldbox('city',order?'City, SC':'City',{...o,full:!order,complete:'address-level2',optional:!order})}${order?fieldbox('zip','ZIP code',{...o,complete:'postal-code',zip:true}):''}
- <label class="form-field span"><span>${order?'Delivery notes':'Tell us about your space'} <small>(optional)</small></span><textarea name="message" rows="3" maxlength="650" placeholder="${order?'Apartment, gate or timing details':'What would you like to grow or change?'}">${esc(s.message)}</textarea></label>
- <button type="submit" class="btn span">Review ${order?'plant':'consultation'} request ${icon()}</button>
- <p class="fine span">${order?'You can review your request before sending it. No payment is taken.':'Review your details before sending. We’ll contact you to arrange a visit.'}</p></form>`
+ ${order?`<h3 class="span capform">Contact Information</h3>${fieldbox('firstName','First Name',{...o,complete:'given-name'})}${fieldbox('lastName','Last Name',{...o,complete:'family-name'})}`:`<label class="form-field span"><span>What can we help with?</span><select name="topic">${list.map(([value,name])=>`<option value="${esc(value)}" ${value===service?'selected':''}>${esc(name)}</option>`).join('')}</select></label>${fieldbox('name','Full name',{full:true})}`}
+ ${fieldbox('tel','Phone Number',{...o,type:'tel'})}${fieldbox('email','Email Address',{...o,type:'email'})}
+ ${order?`<h3 class="span capform">Delivery Address</h3>${fieldbox('street','Street Address',{...o,full:true,complete:'address-line1'})}${fieldbox('unit','Apartment, Suite, or Unit',{...o,full:true,optional:true,complete:'address-line2'})}`:''}
+ ${fieldbox('city','City',{...o,full:true,complete:'address-level2',optional:!order&&!city,initial:city?place(city)[1]+', SC':''})}
+ ${order?fieldbox('state','State',{...o,complete:'address-level1',initial:'SC',limit:2})+fieldbox('zip','ZIP Code',{...o,complete:'postal-code',zip:true,limit:5})+messageBox('deliveryInstructions','Delivery Instructions','Gate, access or timing details',s)+messageBox('orderNotes','Order Notes','Anything else about your plants?',s):messageBox('message','Tell us about your space',q.message,s)}
+ ${!order?`<p class="fine span">${words(q.ps.at(-1))}</p>`:''}
+ <button type="submit" class="btn span">${order?'Review plant request':esc(q.submit)} ${icon('arrow',18)}</button>
+ <p class="fine span request-note">${order?'Review your request before sending. We’ll confirm delivery and pricing. No payment is taken.':'You can review and edit your details before sending.'}</p></form>`
 }
+function askBlock(level=2){
+ const s=original.contact[3];
+ return `<section class="wrap pair pad" id="faq"><div class="still">${heading(s,level)}${copy(s.ps)}${link('contact#quote-form','Request a property scan')}</div>${folds(s.items,{cl:'general-faq',open:0})}</section>
+ <div class="ink"><section class="wrap pair pad"><div>${stamp('Visiting & ordering')}<h2 class="story-title">More <i>questions.</i></h2></div>${qList()}</section></div>`
+}
+function allQuestions(){return `<div class="fluid">${askBlock(1)}</div>${cta()}`}
 function contactPage(){
- return `<div class="fluid"><div class="wrap contact-top pad"><div>${stamp('Contact InfiniteAg')}<h1>Book a<br><i>consultation.</i></h1>
- <p class="lead">Tell us what you’re working on. The first step is a visit to see the space together.</p>
- <div class="byline">${photo('zia','',true)}<div>Dr. Bazgha Zia<small>Plant scientist</small></div></div><div class="contact-us"><div>Call or text</div>${call}<a href="sms:+18039037059" class="link">Text us ${icon('diagonal',17)}</a></div></div>
- <div class="panel">${requestForm(false)}</div></div></div>
- <div class="ink"><section class="wrap pair pad"><div>${stamp('Service areas')}<h2>Local <i>visits.</i></h2><p class="below">Serving the South Carolina Lowcountry. Call to ask about a nearby community.</p></div>${areaLinks()}</section></div>${faqBlock()}`
+ const [h,q,s]=original.contact;
+ return `<div class="fluid"><section id="quote-form" class="wrap contact-top pad"><div>${pageTrail()}${heading(h,1)}${copy(h.ps)}
+ <div class="byline">${photo('zia','',true)}<div>Dr. Bazgha Zia<small>Plant scientist</small></div></div>
+ <div class="intro-scan">${heading(q)}${copy(q.ps.slice(0,2))}</div>
+ <div class="contact-us">${copy([q.ps[2]])}<a href="sms:+18039037059" class="link">Text us ${icon('diagonal',17)}</a></div></div>
+ <div class="panel">${requestForm(false)}</div></section></div>
+ <div class="ink"><section id="service-areas" class="wrap pair pad"><div>${heading(s)}${copy(s.ps.slice(0,1))}${link('areas','Service area directory')}</div><div>${folds(areas.slice(0,3).map(([,name],i)=>({title:name,ps:[s.ps[i+1]]})),{open:0,after:i=>link('areas/'+areas[i][0],'Explore '+areas[i][1])})}<p class="below">${words(s.ps.at(-1))}</p><div class="extra-links">${areas.slice(3).map(([k,t])=>link('areas/'+k,t)).join('')}</div></div></section></div>
+ ${askBlock()}`;
 }
 function checkoutPage(){
- if(!count())return `<section class="fluid"><div class="wrap pad"><h1>Plant request</h1><div class="empty"><p>Add plants to your bag to start a request.</p>${btn('shop','Shop plants')}</div></div></section>`;
- return `<div class="fluid"><div class="wrap overline checkout">${link('cart','Return to bag','back')}<h1>Plant <i>request.</i></h1><div class="contact-top"><div><h3>Local delivery</h3><p class="below">Add your delivery details to request availability. The shop will need to confirm your address and availability.</p>${requestForm(true)}</div><div class="panel"><h3>In your bag</h3>${itemsHTML(false)}${summary()}<button class="link" data-do="bag">Edit bag ${icon('bag',17)}</button></div></div></div></div>`
+ const s=original.checkout[1];
+ const trail=crumbs([['shop','Plant Shop'],['cart','Cart'],['checkout','Checkout']]);
+ if(!count())return `<section class="fluid"><div class="wrap pad">${trail}<h1>Checkout</h1><div class="empty"><h2>Your cart is empty</h2><p>${s.ps[0]}</p><p>Local delivery only.</p>${btn('shop','Shop Plants')}</div></div></section>`;
+ return `<div class="fluid"><div class="wrap overline checkout">${trail}<h1>Plant <i>request.</i></h1><div class="contact-top"><div><h3>Local delivery only.</h3><p class="below">Add your delivery details to request availability. The shop will need to confirm your address and availability.</p>${requestForm(true)}</div><div class="panel"><h3>Order Summary</h3>${itemsHTML(false)}${summary()}<dl class="taxes"><div><dt>Delivery fee</dt><dd>To be confirmed</dd></div><div><dt>Sales tax</dt><dd>Calculated when secure payment is added</dd></div></dl><p class="fine">${s.ps[1]}</p><button class="link" data-do="bag">Edit bag ${icon('bag',17)}</button><div class="payment"><strong>Online Payment Coming Soon</strong><p class="fine">${s.ps[2]}</p></div></div></div></div></div>`
 }
 function review(form){
- const key=form.dataset.mode,order=key==='delivery';
+ const key=form.dataset.mode, order=key==='delivery';
  const s=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));
  state[key]=s;
- const topic=optionList.find(([k])=>k===s.topic)?.[1];
- const lines=order?[
+ if(order&&!count()){main.innerHTML=checkoutPage();return}
+ const service=order?'Plant availability and delivery':form.elements.topic.selectedOptions[0].textContent;
+ const name=order?[s.firstName,s.lastName].join(' '):s.name;
+ const details=order?[
   'Could you check availability for local delivery?',
-  cartItems().map(p=>state.cart[p.id]+' × '+p.name).join(', '),
-  'Plant subtotal '+dollars(count())+' before fees and tax.',
-  s.street+', '+s.city+', SC '+s.zip
- ]:['I’d like to request a consultation'+(topic?' about '+topic.toLowerCase():'')+'.'];
+  ...cartItems().map(p=>state.cart[p.id]+' × '+p.name+' · '+dollars(state.cart[p.id])),
+  'Plant subtotal · '+dollars(count())+' before delivery and tax.',
+  [s.street,s.unit,s.city,s.state+' '+s.zip].filter(Boolean).join(', '),
+  s.deliveryInstructions&&'Delivery instructions — '+s.deliveryInstructions,
+  s.orderNotes&&'Order notes — '+s.orderNotes
+ ]:[s.message];
+ const source='https://www.infiniteagworld.com'+routes[path.join('/')];
  const payload={
-  name:s.name,phone:s.tel,email:s.email,city:s.city,
-  service:order?'Plant availability and delivery':topic||'Consultation',
-  message:[...lines,s.message].filter(Boolean).join('\n')
+  name,phone:s.tel,email:s.email,city:s.city,service,
+  message:[...details,'Page · '+source].filter(Boolean).join('\n')
  };
- const message=['Hi InfiniteAg,',payload.message,s.name,s.tel,s.email,order?'':s.city].filter(Boolean).join('\n');
- showDialog(`<div class="review">${stamp('Review your request')}<h2 id="dialog-title">Ready to <i>send?</i></h2>
-  <p class="review-text">${esc(message)}</p>
-  <p class="fine">${order?'InfiniteAg will confirm availability, delivery and pricing. No payment is taken.':'InfiniteAg will contact you to arrange a visit.'}</p>
+ const message=[service,name,s.tel,s.email,order?'':s.city,...details].filter(Boolean).join('\n');
+ showDialog(`<div class="review">${stamp('InfiniteAg')}<h2 id="dialog-title">Review your <i>request.</i></h2>
+  <div class="review-text">${esc(message)}</div>
+  <p class="fine">${order?'InfiniteAg will confirm availability, delivery and pricing. No payment is taken.':'InfiniteAg will contact you about your request.'}</p>
   <p role="alert" class="send-error"></p>
   <button class="btn wide" data-send>Send request ${icon('arrow',18)}</button>
   <button class="return" data-do="close">Edit details</button>
@@ -362,7 +506,9 @@ function review(form){
    state[key]={};
    form.reset();
    if(order){
-    cartStore.clear();
+    const before=JSON.stringify(state.cart);
+    cartStore.refresh();
+    if(before===JSON.stringify(quantities()))cartStore.clear();
     state.cart=quantities();
     updateBag();
     main.innerHTML=checkoutPage();
@@ -382,8 +528,9 @@ function review(form){
  });
 }
 
+
 function creditsPage(){
- return `<section class="fluid"><div class="wrap pad credits"><h1>Image <i>credits.</i></h1><p>Photography illustrates the growing practices and plant varieties. Images are resized and encoded for the web. Each photograph keeps its original license.</p><div class="sources">${Object.entries(media).map(([key,m])=>`<div>${photo(key)}<div>${urlLink(m.link,m.alt)}<small>${esc(m.by)}</small></div><div>${m.license?urlLink(m.url,m.license):'InfiniteAg'}</div></div>`).join('')}</div><details><summary>Typefaces and licenses</summary><pre>${esc(typeof fontInfo==='undefined'?'DM Sans and Instrument Serif.':fontInfo)}</pre>${urlLink("/assets/lowcountry/fonts/DMSans-OFL.txt","DM Sans license")} · ${urlLink("/assets/lowcountry/fonts/Instrument-OFL.txt","Instrument Serif license")}</details></div></section>`
+ return `<section class="fluid"><div class="wrap pad credits"><h1>Image <i>credits.</i></h1><p>Photography illustrates the growing practices and plant varieties. Images are resized and encoded for the web. Each photograph keeps its original license.</p><div class="sources">${Object.entries(media).map(([key,m])=>`<div>${photo(key)}<div>${urlLink(m.link,m.alt)}<small>${esc(m.by)}</small></div><div>${m.license?urlLink(m.url,m.license):'InfiniteAg'}</div></div>`).join('')}</div><details><summary>Typefaces and licenses</summary><pre>${esc(typeof fontInfo==="undefined"?"DM Sans, Instrument Serif and Playfair Display":fontInfo)}</pre></details></div></section>`
 }
 
 function showDialog(content,cls){
@@ -405,7 +552,7 @@ if(browser)modal.addEventListener('close',()=>{
 });
 function menu(){
  showDialog(`<div class="mobile-menu"><div id="dialog-title">${logo}</div>
- ${[['services','Services'],['products','Products'],['work','Our work'],['about','About'],['shop','Plant shop'],['areas','Service areas']].map(([url,name])=>a(url,name+icon('diagonal',20),'menu-link')).join('')}
+ ${[['services','Services'],['products','Products'],['work','Our work'],['about','About'],['shop','Plant shop'],['areas','Service areas'],['products/apps','Apps & sensors'],['products/software','Soil & crop dashboard'],['contact','Contact']].map(([url,name])=>a(url,name+icon('diagonal',20),'menu-link')).join('')}
  ${btn('contact','Book a consultation','lime wide')}${call}</div>`,'menu-sheet');
 }
 function dropdown(id){
@@ -418,6 +565,8 @@ function dropdown(id){
 function scrollUpdate(){
  topbar.classList.toggle('solid',scrollY>32);
  const opener=main.firstElementChild;
+ const dock=$('.dock');
+ if(dock) dock.hidden=scrollY<Math.min(innerHeight*.58,440)||!!(modal.open||document.activeElement?.closest('form'))||footer.getBoundingClientRect().top<innerHeight||($('#quote-form')?.getBoundingClientRect().top < innerHeight && $('#quote-form')?.getBoundingClientRect().bottom>0);
  if(!opener?.matches('.hero,.cover')||reduced.matches)return;
  const ratio=Math.max(0,Math.min(1,scrollY/opener.offsetHeight));
  opener.style.setProperty('--pan',Math.round(ratio*opener.offsetHeight*.145)+'px');
@@ -436,14 +585,20 @@ function pageContent(route){
   case 'contact':body=contactPage();title='Book a consultation';break;
   case 'areas':body=areasPage(sub,topic);title=place(sub)?.[1]||'Service areas';break;
   case 'shop':body=shopPage();title='Plant shop';break;
-  case 'cart':body=`<div class="fluid"><section id="cart" class="wrap pad">${bagContent().replace('<h2 id="dialog-title">','<h1>').replace('</h2>','</h1>')}</section></div>`;title='Plant bag';break;
+  case 'cart':body=`<div class="fluid"><div class="wrap crumbcart">${crumbs([["shop","Plant Shop"],["cart","Your Cart"]])}${stamp("Cart Contents")}<p>Local delivery only.</p></div><section id="cart" class="wrap pad">${bagContent().replace('<h2 id="dialog-title">','<h1>').replace('</h2>','</h1>')}</section></div>`;title='Plant bag';break;
   case 'checkout':body=checkoutPage();title='Plant request';break;
-  case 'faq':body=`<div class="fluid">${faqBlock().replace('<h2>','<h1>').replace('</h2>','</h1>')}</div>${cta()}`;title='Common questions';break;
+  case 'faq':body=allQuestions();title='Common questions';break;
   case 'credits':body=creditsPage();title='Credits';break;
   default:index=0;chapter=0;body=home();title='Plant science in the Lowcountry';
  }
  return {title,body};
 }
+function mobileBar(route){
+ const slug=routes[route].split('/')[1], label=route?original[slug]?.at(-2)?.mobile:'Book Consultation';
+ if(!label)return '';
+ return `<div class="dock" role="group" aria-label="Quick contact options" hidden><a href="tel:+18039037059">${icon('phone',17)}Call Now</a>${a(route?route+'#quote-form':'contact',esc(label)+icon('diagonal',16))}</div>`;
+}
+
 function startPage(){
  const route=document.body.dataset.route;
  path=route.split('/');
@@ -451,8 +606,13 @@ function startPage(){
  const params=new URLSearchParams(location.search);
  if(root==='contact'){
   const service=params.get('service'), town=place(params.get('area'));
-  if(optionList.some(([id])=>id===service))$('#request [name="topic"]').value=service;
-  if(town)$('#request [name="city"]').value=town[1];
+  const form=$('#request');
+  if(optionList.some(([id])=>id===service)){
+   const option=all('option',form).find(o=>o.value===service);
+   option.defaultSelected=true;
+   form.elements.topic.value=service;
+  }
+  if(town)form.elements.city.defaultValue=town[1]+', SC';
  }
  if(root==='checkout'||root==='cart')main.innerHTML=pageContent(route).body;
  if(root==='shop'){
@@ -471,6 +631,21 @@ function startPage(){
   all('.reveal').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight*.98){el.classList.add('pending');observe.observe(el)}});
  }
 }
+
+function syncBagFromStorage(){
+ cartStore.refresh();
+ const latest=quantities();
+ if(JSON.stringify(state.cart)===JSON.stringify(latest))return;
+ state.cart=latest;
+ if(modal.open&&modal.classList.contains('reviewer')&&path[0]==='checkout'&&!modal.dataset.sending)closeDialog();
+ if(modal.open&&modal.classList.contains('plant-view')){
+  qty=Math.max(1,Math.min(qty,maxPlants-(latest[detailId]||0)));
+  renderQuantity();
+ }
+ updateBag();
+ refreshBag();
+}
+
 async function copyText(b){
  const t=$('.review-text');
  try{await navigator.clipboard.writeText(t.innerText)}
@@ -500,12 +675,17 @@ document.addEventListener('click',e=>{
  if(b.matches('a[href^="/"]')){
   if(e.ctrlKey||e.metaKey||e.shiftKey)return;
   dropdown();closeDialog();
-  if(b.href===location.href){e.preventDefault();if(path[0]!=='shop')actions.up()}
+  if(b.href===location.href){
+   e.preventDefault();
+   const section=document.getElementById(b.hash.slice(1));
+   if(section)section.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
+   else if(path[0]!=='shop')actions.up();
+  }
   return;
  }
  const d=b.dataset;
  if(d.dropdown){dropdown(b.getAttribute('aria-expanded')==='true'?null:d.dropdown);return}
- if(d.do)actions[d.do](b);
+ if(d.do&&Object.hasOwn(actions,d.do))actions[d.do](b);
  if(d.slide)showSlide(+d.slide);
  if(d.topic)setTopic(+d.topic);
  if(d.work)showWork(+d.work);
@@ -581,19 +761,15 @@ function legacyLink(){
 }
 legacyLink();
 window.addEventListener('hashchange',legacyLink);
-// Re-read saved quantities after browser Back restores a cached document.
-window.addEventListener('pageshow',e=>{
- if(!e.persisted)return;
- try{
-  const current=JSON.parse(localStorage.getItem(InfiniteAgShopConfig.cartStorageKey)||'[]');
-  if(JSON.stringify(current)!==JSON.stringify(cartStore.getItems()))location.reload();
- }catch{}
+// Keep a restored browser tab and other tabs in sync with the saved plant bag.
+window.addEventListener('storage',event=>{
+ if(!event.key||event.key===InfiniteAgShopConfig.cartStorageKey)syncBagFromStorage();
 });
-
+window.addEventListener('pageshow',event=>{if(event.persisted)syncBagFromStorage()});
 let scrollFrame=false;
 window.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=true;requestAnimationFrame(()=>{scrollFrame=false;scrollUpdate()})},{passive:true});
-startPage();
 }
+
 
 function finder(idx=-1,goal){
  const space=spaces[idx];
@@ -605,4 +781,197 @@ function finder(idx=-1,goal){
   const s=byId(goal),question=space[2].find(([,k])=>k===goal)[0];
   showDialog(`<div class="modal-pic">${photo(s.image,'',true)}</div><div class="lens-copy">${stamp('Suggested service')}<h2 id="dialog-title">${s.name}</h2><p>${s.lead}</p><p class="muted">${space[0]} · ${question}</p><div class="rec">${btn('services/'+s.id,'View service')}${link('contact/'+s.id,'Ask about a visit')}</div><button class="return" data-do="finder">Start over</button></div>`,'work finder-result')
  }
+}
+// Illustrative records only. No external sensor or client data is used.
+const beds=[
+ {name:'Raised bed',crop:'Tomatoes',pic:'shop-tomatoes',water:[31,30,29,28,28,29,37,44,47,48,48,47,45,44,43,42,41,40,39,38,37,37,36,36,36],temp:[70,69,68,67,67,66,67,69,72,74,76,78,79,82,84,84,82,81,79,78,77,77,76,75,74],alert:'Within the sample range',note:'Moisture rose after the morning irrigation cycle.',ph:[5.9,6.3,6.4],om:[2.1,2.6,2.9],visits:[['Uneven drainage','Compare soil in the two ends of the bed.'],['Dry edge along the path','Check the last drip emitter.'],['Moisture more even across the bed','Recheck the far edge after the next irrigation cycle.']],times:[2,3,6,8],span:['Mar 12','Jun 04 – Aug 17']},
+ {name:'Herb bed',crop:'Rosemary',pic:'shop-rosemary',water:[33,33,32,32,32,31,30,29,28,26,25,24,23,22,21,21,20,19,19,18,18,17,17,16,16],temp:[69,68,67,66,64,63,64,65,67,69,72,74,77,78,80,82,82,80,78,76,74,73,72,72,71],alert:'Dry soil alert',note:'Moisture fell below the sample threshold of 20%.',ph:[6.1,6.2,6.4],om:[2.4,2.5,2.5],visits:[['Fast drainage','Record moisture at the same time each day.'],['Dry spot beside the path','Inspect the line closest to the path.'],['Moisture below the alert level','Check soil by hand and inspect the sensor position.']],times:[3,4,6,10],span:['Apr 03','Jun 10 – Oct 15']},
+ {name:'Berry bed',crop:'Blueberries',pic:'shop-blueberries',water:[30,30,29,29,28,28,28,28,27,26,26,25,25,28,35,42,52,61,65,66,65,64,62,61,59],temp:[68,67,66,65,64,63,64,66,68,70,72,73,74,74,73,71,70,69,68,68,67,67,67,66,66],alert:'Wet soil alert',note:'Moisture rose above 50% after the afternoon rain.',ph:[5.3,5.1,5.0],om:[2.9,3.1,3.4],visits:[['Low spot near the fence','Map how runoff enters the bed.'],['Water collects along the edge','Inspect after the next shower.'],['High reading after rain','Check drainage before the next watering cycle.']],times:[1,2,5,7],span:['Feb 09','May 18 – Jul 10']}
+];
+let activeBed=0,reading='temp',showAt=24,visit=2;
+const visitDates=['Feb 12','Apr 08','Jun 05'];
+function bedSwitch(){
+ return `<div class="bed-switch" role="group" aria-label="Select sample bed">${beds.map((b,i)=>`<button data-bed="${i}" aria-pressed="${i===activeBed}">${b.name}</button>`).join('')}</div>`
+}
+function hour(i){return i===24?'12 am':(i%12||12)+(i<12?' am':' pm')}
+function trend(){
+ const b=beds[activeBed],vals=b[reading],u=reading==='temp'?'°F':'%',lo=Math.min(...vals)-2,hi=Math.max(...vals)+2;
+ const y=n=>(105-(n-lo)*96/(hi-lo)).toFixed(1);
+ const x=i=>10+15*i;
+ const line=vals.map((n,i)=>(i?'L':'M')+x(i)+' '+y(n)).join(' ');
+ return `<div class="graph"><div class="graph-meta"><span>24 hours</span><output id="point">${hour(showAt)} · ${vals[showAt]}${u}</output></div>
+ <svg viewBox="0 0 380 118" aria-hidden="true"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#d6f880" stop-opacity=".45"/><stop offset="1" stop-color="#d6f880" stop-opacity="0"/></linearGradient></defs>
+ ${[12,56,100].map(y=>`<path d="M10 ${y}H370" stroke="#fff" opacity=".18" stroke-dasharray="3 4"/>`).join('')}
+ <path d="${line}V114 H10Z" fill="url(#fade)"/><path class="drawline" d="${line}" stroke="#dbfc93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none" pathLength="1"/>
+ <g id="cursor" transform="translate(${x(showAt)} ${y(vals[showAt])})"><circle r="10" fill="#e2ff97" opacity=".28"/><circle r="5" fill="#edffbf" stroke="#182314" stroke-width="1.5"/></g></svg>
+ <input type="range" aria-label="Read sample soil ${reading==='temp'?'temperature':'moisture'} by hour" min="0" max="24" value="${showAt}" aria-valuetext="${hour(showAt)}, ${vals[showAt]}${u}">
+ <div class="axis">${[0,6,12,18,24].map(i=>`<span>${hour(i)}</span>`).join('')}</div></div>`
+}
+function meter(){
+ const b=beds[activeBed];
+ return `<div class="meter">${bedSwitch()}<div class="metrics" role="group" aria-label="Choose a measurement">${[['temp','Soil temperature','°F'],['water','Soil moisture','%']].map(([id,name,unit])=>`<button data-metric="${id}" aria-pressed="${id===reading}"><span>${name}</span><strong>${b[id].at(-1)}<em>${unit}</em></strong></button>`).join('')}</div>
+ ${trend()}<div class="alert ${activeBed?'warn':''}" aria-live="polite"><div></div><div><b>${b.alert}</b><span>${b.note}</span></div></div></div>`
+}
+function movePoint(el){
+ showAt=+el.value;
+ const vals=beds[activeBed][reading],u=reading==='temp'?'°F':'%',lo=Math.min(...vals)-2,hi=Math.max(...vals)+2;
+ $('#cursor').setAttribute('transform','translate('+(10+showAt*15)+' '+(105-(vals[showAt]-lo)*96/(hi-lo))+')');
+ $('#point').textContent=hour(showAt)+' · '+vals[showAt]+u;
+ el.setAttribute('aria-valuetext',$('#point').textContent)
+}
+function recordCard(){
+ const b=beds[activeBed];
+ return `<div class="meter report-card">${bedSwitch()}<div class="crop-label">${photo(b.pic)}<div><span>Crop &nbsp; / &nbsp; ${visitDates[visit]}</span><strong>${b.crop}</strong></div></div><div class="read-pair"><div><span>Soil pH</span><b>${b.ph[visit].toFixed(1)}</b></div><div><span>Organic matter</span><b>${b.om[visit].toFixed(1)}<em>%</em></b></div></div>
+ <div class="report-status"><div><small>Field note</small><span>${b.visits[visit][0]}</span></div><button class="round" data-report aria-label="Read example report">${icon('diagonal',20)}</button></div></div>`
+}
+function recordTable(){
+ const b=beds[activeBed];
+ return `<div class="ledger"><div class="ledger-head">${bedSwitch()}<span>Sample data &nbsp; · &nbsp; Three visits</span></div><div class="ledger-inner">
+ <div><div class="table-line legend"><span>Assessment</span><span>Soil pH</span><span>Organic matter</span></div>${visitDates.map((d,i)=>`<button class="table-line" data-visit="${i}" aria-pressed="${visit===i}"><span>${d}</span><span>${b.ph[i].toFixed(1)}</span><span>${b.om[i].toFixed(1)}%</span>${icon('arrow',18)}</button>`).join('')}</div>
+ <div class="note-entry" aria-live="polite">${stamp(b.crop+' · '+visitDates[visit])}<h3>${b.visits[visit][0]}</h3><p>${b.visits[visit][1]}</p><button class="link" data-report>Read sample report ${icon('diagonal',16)}</button></div></div></div>`
+}
+function seasonTrack(){
+ return `<div class="calendar"><div class="month-row"><span>Sample plan</span>${Array.from('JFMAMJJASOND').map(m=>`<span>${m}</span>`).join('')}</div>
+ ${beds.map((b,i)=>`<button class="crop-row" data-bed="${i}" aria-pressed="${activeBed===i}"><span>${b.crop}</span><b style="grid-column:${b.times[0]+2} / span ${b.times[2]-b.times[0]}"></b><i style="grid-column:${b.times[2]+1} / span ${b.times[3]-b.times[2]+1}"></i></button>`).join('')}
+ <div class="harvest-key"><strong>${beds[activeBed].name} · ${beds[activeBed].crop}</strong><span>Plant &nbsp; ${beds[activeBed].span[0]}</span><span>Harvest &nbsp; ${beds[activeBed].span[1]}</span></div></div>`
+}
+function readReport(){
+ const b=beds[activeBed];
+ const lines=[b.name+' · '+b.crop+' · '+visitDates[visit],'Soil pH '+b.ph[visit].toFixed(1)+'  /  Organic matter '+b.om[visit].toFixed(1)+'%','Assessment\n'+b.visits[visit][0],'Recommendation\n'+b.visits[visit][1],'Planting '+b.span[0]+'\nExpected harvest '+b.span[1]];
+ showDialog(`<div class="review">${stamp('Sample data · For illustration')}<h2 id="dialog-title">Soil & crop <i>report.</i></h2><div class="review-text">${esc(lines.join('\n\n'))}</div><button class="btn" data-do="copy">Copy report ${icon('copy',18)}</button></div>`,'reviewer')
+}
+function appIdea(i){
+ const [pic,tag,mainText,label]=[
+ ['soil','Raised bed · 12 am','74°F / 36%','Soil temperature & moisture'],
+ ['water','Rain recorded · 0.45 in','Watering paused','Next irrigation cycle skipped'],
+ ['tomatoes','Tomatoes · Planted Mar 12','Jun 04 – Aug 17','Expected harvest window'],
+ ['control','Camera view · Leaf detail','Review photo','Check the underside of the leaf for signs of pests.'],
+ ['beds','Garden map · 3 zones','Bed 02 / Herbs','Drip line B · Rosemary'],
+ ['grower','Soil report · Jun 05','Visit 03','Test results, assessment and next steps']
+ ][i];
+ return `${photo(pic,'bg')}<div class="idea-tag">${stamp('Sample data · '+num(i+1)+' / 06')}</div>${i===3?'<div class="focus-view"></div>':i===4?'<div class="plot-map"><span>01</span><span>02</span><span>03</span></div>':''}<div class="idea-paper"><small>${tag}</small><strong>${mainText}</strong><span>${label}</span>
+ ${i===5?link('products/software#features','View report history'):i===0?link('products/apps#demo','Try the sensor'):i===2?link('products/software#crop-track','See the calendar'):''}</div>`
+}
+
+if(browser){
+document.addEventListener('toggle',e=>{
+ const el=e.target;
+ if(!el.matches('details[open]'))return;
+ if(el.closest('.process')){
+  const n=all('.process details').indexOf(el),fig=$('.guide-photo');
+  if(fig&&n>=0){fig.innerHTML=photo(processPhotos[n],'bg',true)+`<figcaption class="plate">Step ${num(n+1)} &nbsp; / &nbsp; 05</figcaption>`;if(!reduced.matches)$('img',fig).animate([{opacity:.4,transform:'scale(1.045)'},{opacity:1,transform:'none'}],{duration:580})}
+ }
+ if(el.closest('.app-list')){
+  const i=all('.app-list details').indexOf(el);
+  if(i>=0){$('.idea').innerHTML=appIdea(i);if(!reduced.matches)$('.idea-paper').animate([{opacity:.3,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:460})}
+ }
+},true);
+document.addEventListener('input',e=>{
+ const t=e.target;if(t.matches('.graph input'))movePoint(t);
+ if(t.matches('[data-count]') && t.dataset.count!=='detail' && t.value!=='')syncQuantity(t);
+ if(t.matches('[data-count="detail"]')){
+  qty=Math.min(+t.max,Math.max(1,Math.round(+t.value)||1));
+  const b=$('[data-do="adddetail"]');
+  if(b)b.innerHTML='Add to bag · '+dollars(qty).replace(/\.00$/,'')+' '+icon('bag',18);
+  all('#quantity [data-change]').forEach(btn=>btn.disabled=btn.dataset.change==='1'?qty>=+t.max:qty===1);
+ }
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(!t.matches('[data-count]'))return;
+ const key=t.dataset.count,n=Math.min(+t.max,Math.max(1,Math.round(+t.value)||1));
+ t.value=n;
+ if(key==='detail'){qty=n;return}
+ syncQuantity(t);
+});
+document.addEventListener('keydown',e=>{if(e.target.matches('[data-count]')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.group){
+  all('[data-group]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));
+  all('[data-set]').forEach(t=>t.hidden=t.dataset.set!==d.group)
+ }
+ if(d.report!==undefined)readReport();
+ if(d.bed!==undefined||d.metric||d.visit!==undefined){
+  let scope=b.closest('#instrument-body,.record-area,#crop-track'),seek=d.metric?'metric':d.visit!==undefined?'visit':'bed';
+  if(d.bed!==undefined){activeBed=+d.bed;visit=2}
+  if(d.metric)reading=d.metric;
+  if(d.visit!==undefined)visit=+d.visit;
+  showAt=24;
+  const software=path[1]==='software';
+  $('#instrument-body').innerHTML=software?recordCard():meter();
+  if(software){$('.record-area').innerHTML=recordTable();$('#crop-track').innerHTML=seasonTrack()}
+  $('button[data-'+seek+'="'+d[seek]+'"]',scope)?.focus({preventScroll:true});
+ }
+});
+document.addEventListener('focusin',scrollUpdate);
+document.addEventListener('focusout',()=>requestAnimationFrame(scrollUpdate));
+}
+
+function pageTrail(){
+ const root=path[0],title={services:'Services',products:'Products',work:'Our Work',contact:'Contact',about:'About',shop:'Plant Shop',areas:'Service areas'}[root];
+ if(!title||path[1])return '';
+ return crumbs([...(root==='shop'?[['products','Products']]:[]),[root,title]])
+}
+function syncQuantity(t){
+ const key=t.dataset.count,n=Math.min(maxPlants,Math.max(1,Math.round(+t.value)||1));
+ if(!item(key))return;
+ if(state.cart[key]!==n)adjust(key,n-(state.cart[key]||0));
+ all('[data-line="'+key+'"]').forEach(row=>{
+  const input=$('input',row);
+  if(input&&t!==input)input.value=n;
+  if(!input)$('span',row).textContent=n+' × '+price;
+  $('b',row).textContent=dollars(n);
+  all('[data-change]',row).forEach(b=>b.disabled=b.dataset.change==='1'?n===maxPlants:n===1)
+ });
+ all('.subtotal span:last-child').forEach(v=>v.textContent=dollars(count()));
+ all('.drawer sup,#cart sup').forEach(v=>v.textContent=count());
+}
+function quickAmount(p){
+ return `<div class="easy" data-easy="${p.id}"><div class="stepper"><button data-jump="-1" aria-label="Decrease ${p.name}" disabled>${icon('minus',15)}</button><input data-amount="${p.id}" aria-label="Number of ${p.name} to add" inputmode="numeric" type="number" min="1" max="${maxPlants}" value="1"><button data-jump="1" aria-label="Increase ${p.name}">${icon('plus',15)}</button></div><button data-commit="${p.id}" aria-label="Add selected quantity of ${p.name}">Add ${icon('bag',16)}</button></div>`
+}
+function updateAmount(row,finish=true){
+ const id=row.dataset.easy,room=maxPlants-(state.cart[id]||0),num=$('input',row),n=Math.max(1,Math.min(room,Math.round(+num.value)||1));
+ num.max=Math.max(1,room);
+ num.disabled=!room;
+ if(finish)num.value=n;
+ $('[data-jump="-1"]',row).disabled=n<=1;
+ $('[data-jump="1"]',row).disabled=n>=room;
+ const add=$('[data-commit]',row);
+ add.disabled=!item(id).availability;
+ add.innerHTML=room?'Add '+icon('bag',15):'In bag';
+ add.setAttribute('aria-label',room?'Add '+n+' '+item(id).name+' to bag':'Edit '+item(id).name+' in bag')
+}
+function syncAmounts(){all('[data-easy]').forEach(row=>updateAmount(row))}
+if(browser){
+document.addEventListener('input',e=>{if(e.target.hasAttribute('data-amount'))updateAmount(e.target.closest('.easy'),false)});
+document.addEventListener('change',e=>{if(e.target.hasAttribute('data-amount'))updateAmount(e.target.closest('.easy'))});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.bulk!==undefined){state.bulk=!state.bulk;$('#results').classList.toggle('bulk',state.bulk);b.setAttribute('aria-pressed',String(state.bulk));b.textContent=state.bulk?'Hide quantities':'Choose quantities'}
+ if(d.jump){const row=b.closest('.easy'),t=$('input',row);t.value=Number(t.value)+Number(d.jump);updateAmount(row)}
+ if(d.commit){
+  const id=d.commit,room=maxPlants-(state.cart[id]||0);
+  if(!room){bag();return}
+  const row=b.closest('.easy'),t=$('input',row);updateAmount(row);
+  const n=Number(t.value);t.value=1;adjust(id,n);
+  notify(`${icon('check',17)} ${n} × ${item(id).name} added <button data-do="bag">View bag ${icon('arrow',16)}</button>`)
+ }
+});
+}
+
+function menuLabel(k,n){
+ const hint={indoor:'Turn your indoor space into an indoor farm.',gardens:'Sustainable food production from your own space.',software:'Growing management software',apps:'Soil moisture, temperature & alerts',varieties:'Best-Suited Variety Selection'}[k];
+ return hint?`<span>${n}<small class="legacy-hint">${hint}</small></span>`:n
+}
+if(browser){
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-notice]');if(!b)return;
+ const privacy=b.dataset.notice==='privacy';
+ showDialog(`<div class="review">${stamp('InfiniteAg')}<h2 id="dialog-title">${b.textContent}</h2>${privacy?copy([original.contact[1].ps.at(-1)]):''}<p class="below">The full ${privacy?'privacy policy':'terms of service'} ${privacy?'is':'are'} unavailable online. Please contact us with any questions.</p>${link('contact','Contact InfiniteAg')}</div>`,'reviewer')
+});
+
+startPage();
 }
